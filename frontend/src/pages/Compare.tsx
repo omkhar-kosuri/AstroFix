@@ -3,8 +3,8 @@ import { useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import { ReviewMarks } from "../components/Overlays";
-import { Stages } from "../components/Shell";
-import { Button, Card, ErrorNote, LinkButton, Loading, PageHead, Segments } from "../components/ui";
+import { StageHead } from "../components/Shell";
+import { Button, Card, ErrorNote, LinkButton, Loading, Segments } from "../components/ui";
 import { FIT, Viewer, viewerHeight } from "../components/Viewer";
 import { api, urls } from "../lib/api";
 import { decibels } from "../lib/format";
@@ -55,12 +55,11 @@ export default function Compare() {
 
   return (
     <>
-      <Stages current="compare" imageId={image.id} jobId={jobId} />
-      <PageHead title="Before and after" actions={<LinkButton to={`/results/${jobId}`}>Results and download <ArrowRight size={18} aria-hidden /></LinkButton>}><span className="[overflow-wrap:anywhere]">{image.name}</span></PageHead>
+      <StageHead current="compare" imageId={image.id} jobId={jobId} name={image.name} actions={<LinkButton to={`/results/${jobId}`}>Results and download <ArrowRight size={18} aria-hidden /></LinkButton>} />
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <Segments label="Comparison view" value={mode} onChange={setMode} options={[{ value: "slider", label: "Slider" }, { value: "side", label: "Side by side" }, { value: "difference", label: "Difference" }, { value: "changes", label: "Where it changed" }]} />
         <div className="flex flex-wrap items-center gap-4">
-          {v.review.length > 0 && <label className="flex min-h-9 cursor-pointer items-center gap-2 text-[15px]"><input type="checkbox" checked={marks} onChange={(e) => setMarks(e.target.checked)} className="size-4 accent-violet" /> Mark {v.review.length} place{v.review.length > 1 ? "s" : ""} to check</label>}
+          {v.review.length > 0 && <label className="flex min-h-9 cursor-pointer items-center gap-2 text-[15px]"><input type="checkbox" checked={marks} onChange={(e) => setMarks(e.target.checked)} className="size-4 accent-accent" /> Mark {v.review.length} place{v.review.length > 1 ? "s" : ""} to check</label>}
           {(mode === "slider" || mode === "side") && <Segments label="Viewing brightness" value={stretch} onChange={setStretch} options={[{ value: "auto", label: "Auto" }, { value: "on", label: "Brighten" }, { value: "off", label: "As saved" }]} />}
         </div>
       </div>

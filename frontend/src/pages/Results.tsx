@@ -3,8 +3,8 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 
 import { ReviewMarks } from "../components/Overlays";
-import { Stages } from "../components/Shell";
-import { Card, ErrorNote, FileLink, LinkButton, Loading, PageHead, Segments, Tag, Verdict } from "../components/ui";
+import { StageHead } from "../components/Shell";
+import { Card, ErrorNote, FileLink, LinkButton, Loading, Segments, Tag, Verdict } from "../components/ui";
 import { FIT, Viewer, viewerHeight } from "../components/Viewer";
 import { urls } from "../lib/api";
 import { count, decibels, OPERATIONS } from "../lib/format";
@@ -44,8 +44,7 @@ export default function Results() {
 
   return (
     <>
-      <Stages current="results" imageId={image.id} jobId={jobId} />
-      <PageHead title="Results" actions={<LinkButton to={`/studio/${image.id}?run=${jobId}`} look="secondary">Back to the studio</LinkButton>}><span className="[overflow-wrap:anywhere]">{image.name}</span></PageHead>
+      <StageHead current="results" imageId={image.id} jobId={jobId} name={image.name} actions={<LinkButton to={`/studio/${image.id}?run=${jobId}`} look="secondary">Back to the studio</LinkButton>} />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.75fr)_minmax(20rem,1fr)]">
         <div id="result-view">
           <Viewer width={image.width} height={image.height} src={urls.result(jobId)} alt="Processed photo" view={view} onView={setView} className={viewerHeight}
@@ -56,7 +55,7 @@ export default function Results() {
           <p className="mt-2 text-sm text-soft">{HINT[format]}</p>
           {format !== "fits" && (
             <label className="mt-3 flex cursor-pointer items-start gap-2.5 text-[15px]">
-              <input type="checkbox" checked={stretched} onChange={(e) => setBrighten(e.target.checked)} className="mt-1 size-4 accent-violet" />
+              <input type="checkbox" checked={stretched} onChange={(e) => setBrighten(e.target.checked)} className="mt-1 size-4 accent-accent" />
               <span>Brighten for viewing <span className="block text-sm text-soft">{image.linear ? "This photo is very dark without it. Turn it off for measurements." : "Lifts the shadows in the saved file."}</span></span>
             </label>
           )}
@@ -64,8 +63,8 @@ export default function Results() {
             <FileLink look="primary" href={urls.download(jobId, format, stretched)}><Download size={18} aria-hidden /> Download photo</FileLink>
             <FileLink href={urls.report(jobId, "html")}><FileText size={18} aria-hidden /> Download report</FileLink>
             <div className="flex flex-wrap justify-center gap-x-5 text-sm">
-              <a href={urls.report(jobId, "json")} download className="py-2 text-lilac hover:text-ink">Report as JSON</a>
-              <a href={urls.original(image.id)} download className="py-2 text-lilac hover:text-ink">Untouched original</a>
+              <a href={urls.report(jobId, "json")} download className="py-2 text-accent hover:text-ink">Report as JSON</a>
+              <a href={urls.original(image.id)} download className="py-2 text-accent hover:text-ink">Untouched original</a>
             </div>
           </div>
         </Card>
@@ -92,7 +91,7 @@ export default function Results() {
             <ol className="space-y-4">
               {result.steps.filter((s) => s.operation !== "validation").map((s, i) => (
                 <li key={i}>
-                  <div className="flex items-center justify-between gap-3"><h4 className="font-semibold">{OPERATIONS[s.operation] ?? s.operation}</h4><Tag tone={s.status === "applied" ? "clear" : "plain"}>{s.status === "applied" ? "Applied" : s.status === "skipped" ? "Skipped" : "Nothing found"}</Tag></div>
+                  <div className="flex items-center justify-between gap-3"><h4 className="font-medium">{OPERATIONS[s.operation] ?? s.operation}</h4><Tag tone={s.status === "applied" ? "clear" : "plain"}>{s.status === "applied" ? "Applied" : s.status === "skipped" ? "Skipped" : "Nothing found"}</Tag></div>
                   <p className="mt-0.5 text-[15px] text-soft">{s.detail}</p>
                   {s.formula && <p className="readout mt-1 text-[13px] text-faint">{s.formula}</p>}
                 </li>
@@ -109,8 +108,8 @@ export default function Results() {
           <ul className="grid max-h-80 gap-2 overflow-y-auto sm:grid-cols-2 lg:grid-cols-3">
             {v.review.map((r, i) => (
               <li key={i}>
-                <button type="button" onClick={() => show(i)} aria-pressed={active === i} className={`w-full rounded-lg border px-3.5 py-2.5 text-left text-sm ${active === i ? "border-violet bg-violet/15" : "border-line hover:border-edge"}`}>
-                  <span className="font-semibold">{r.kind.startsWith("new") ? "New source" : "Missing source"}</span> <span className="readout text-faint">{Math.round(r.x)}, {Math.round(r.y)}</span>
+                <button type="button" onClick={() => show(i)} aria-pressed={active === i} className={`w-full rounded-lg border px-3.5 py-2.5 text-left text-sm ${active === i ? "border-accent bg-raised" : "border-line hover:border-edge"}`}>
+                  <span className="font-medium">{r.kind.startsWith("new") ? "New source" : "Missing source"}</span> <span className="readout text-faint">{Math.round(r.x)}, {Math.round(r.y)}</span>
                   <span className="block text-soft">{r.detail}</span>
                 </button>
               </li>

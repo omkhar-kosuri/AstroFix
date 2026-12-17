@@ -15,7 +15,7 @@ export function HistoryRow({ item, onDelete }: { item: HistoryItem; onDelete?: (
         <img src={done ? urls.result(item.id, "result", "auto", 240) : urls.photo(item.image_id, "auto", 240)} alt="" loading="lazy" className="h-16 w-24 rounded-md bg-black object-cover" />
       </Link>
       <div className="min-w-0 flex-1 basis-52">
-        <Link to={to} className="block truncate font-semibold hover:text-lilac" title={item.image_name}>{item.image_name}</Link>
+        <Link to={to} className="block truncate font-medium hover:text-accent" title={item.image_name}>{item.image_name}</Link>
         <p className="text-sm text-soft">{when(item.created_at)}{item.seconds !== null && `, ${item.seconds.toFixed(1)} s`}{item.sample && ", sample photo"}</p>
         <p className="truncate text-sm text-faint">{item.operations.map((o) => OPERATIONS[o] ?? o).join(", ") || "Nothing applied"}</p>
       </div>

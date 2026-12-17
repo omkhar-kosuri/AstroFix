@@ -6,12 +6,12 @@ import { Link } from "react-router-dom";
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 const LOOK = {
-  primary: "border border-violet/70 bg-[#7250dc] text-white shadow-[0_8px_24px_rgb(91_67_184_/_0.28)] hover:-translate-y-px hover:bg-[#8163ea] hover:shadow-[0_12px_30px_rgb(91_67_184_/_0.38)]",
-  secondary: "border border-edge bg-raised/90 text-ink shadow-[inset_0_1px_0_rgb(255_255_255_/_0.04)] hover:-translate-y-px hover:border-lilac hover:bg-[#211e43]",
+  primary: "bg-ink text-night shadow-[inset_0_1px_0_rgb(255_255_255_/_0.12)] hover:bg-white",
+  secondary: "border border-edge bg-raised text-ink hover:border-faint/60 hover:bg-[#222633]",
   quiet: "text-soft hover:bg-raised hover:text-ink",
   danger: "bg-[#5a1f28] text-[#ffd9d4] border border-[#93404a] hover:bg-[#6d2631]",
 };
-const SHAPE = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-semibold whitespace-nowrap transition-all duration-200 disabled:pointer-events-none disabled:opacity-45";
+const SHAPE = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-medium whitespace-nowrap transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45";
 type Look = keyof typeof LOOK;
 
 export function Button({ look = "primary", busy, className, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { look?: Look; busy?: boolean }) {
@@ -41,10 +41,10 @@ export function FileLink({ href, look = "secondary", children }: { href: string;
 
 export function Card({ className, children, title, aside }: { className?: string; children: ReactNode; title?: ReactNode; aside?: ReactNode }) {
   return (
-    <section className={cx("min-w-0 rounded-2xl border border-line/90 bg-panel/90 p-5 shadow-[0_12px_36px_rgb(0_0_0_/_0.12)] ring-1 ring-white/[0.015]", className)}>
+    <section className={cx("min-w-0 rounded-2xl border border-line bg-panel p-5", className)}>
       {title && (
         <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-[17px]">{title}</h3>
+          <h3 className="text-base">{title}</h3>
           {aside}
         </header>
       )}
@@ -55,11 +55,10 @@ export function Card({ className, children, title, aside }: { className?: string
 
 export function PageHead({ title, children, actions }: { title: string; children?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-5 border-b border-line/70 pb-6">
+    <header className="mb-8 flex flex-wrap items-end justify-between gap-5 border-b border-line pb-6">
       <div className="min-w-0">
-        <p className="mb-1.5 text-[11px] font-semibold tracking-[0.16em] text-lilac uppercase">AstroFix workspace</p>
-        <h1 className="text-[clamp(1.8rem,3.2vw,2.45rem)] leading-tight">{title}</h1>
-        {children && <div className="mt-1.5 max-w-[65ch] text-soft">{children}</div>}
+        <h1 className="text-[28px] leading-tight sm:text-[32px]">{title}</h1>
+        {children && <div className="mt-2 max-w-[65ch] text-soft">{children}</div>}
       </div>
       {actions && <div className="flex flex-wrap gap-2.5">{actions}</div>}
     </header>
@@ -88,7 +87,7 @@ export function Verdict({ verdict }: { verdict: "clear" | "review" | null }) {
 export function Toggle({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)}
-      className={cx("relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-40", on ? "border-violet bg-violet" : "border-edge bg-raised")}>
+      className={cx("relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-40", on ? "border-accent bg-accent" : "border-edge bg-raised")}>
       <motion.span layout transition={{ duration: 0.15 }} className={cx("absolute top-[3px] size-4 rounded-full", on ? "right-[3px] bg-white" : "left-[3px] bg-soft")} />
     </button>
   );
@@ -124,7 +123,7 @@ export function Segments<T extends string>({ label, value, options, onChange }: 
 export function Loading({ label = "Loading" }: { label?: string }) {
   return (
     <div role="status" className="flex min-h-64 items-center justify-center gap-3 text-soft">
-      <LoaderCircle className="animate-spin text-violet" size={22} aria-hidden /> {label}
+      <LoaderCircle className="animate-spin text-faint" size={22} aria-hidden /> {label}
     </div>
   );
 }
@@ -135,7 +134,7 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function EmptyState({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-edge bg-raised/35 px-6 py-14 text-center">
+    <div className="rounded-2xl border border-dashed border-edge px-6 py-14 text-center">
       <h2 className="text-xl">{title}</h2>
       <p className="mx-auto mt-2 mb-5 max-w-[48ch] text-soft">{children}</p>
       {action}
@@ -145,7 +144,7 @@ export function EmptyState({ title, children, action }: { title: string; childre
 
 export function ErrorNote({ children, retry }: { children: ReactNode; retry?: () => void }) {
   return (
-    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-alert/40 bg-alert/10 px-4 py-3 text-[15px] shadow-[0_8px_24px_rgb(0_0_0_/_0.1)]">
+    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-alert/40 bg-alert/10 px-4 py-3 text-[15px]">
       <CircleAlert size={19} className="shrink-0 text-alert" aria-hidden />
       <span className="min-w-0 flex-1 basis-56 [overflow-wrap:anywhere]">{children}</span>
       {retry && <Button look="secondary" onClick={retry}>Try again</Button>}

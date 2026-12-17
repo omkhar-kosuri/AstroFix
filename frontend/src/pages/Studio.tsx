@@ -1,11 +1,11 @@
-import { ArrowRight, Check, CircleMinus, WandSparkles } from "lucide-react";
+import { ArrowRight, Check, CircleMinus } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 
 import { Frames } from "../components/Frames";
 import { TrailMarks } from "../components/Overlays";
-import { Stages } from "../components/Shell";
-import { Button, Card, ErrorNote, LinkButton, Loading, PageHead, Segments, Slider, Tag, Toggle, Verdict } from "../components/ui";
+import { StageHead } from "../components/Shell";
+import { Button, Card, ErrorNote, LinkButton, Loading, Segments, Slider, Tag, Toggle, Verdict } from "../components/ui";
 import { FIT, Viewer, viewerHeight } from "../components/Viewer";
 import { api, urls } from "../lib/api";
 import { FRAMES, OPERATIONS } from "../lib/format";
@@ -87,10 +87,7 @@ export default function Studio() {
 
   return (
     <>
-      <Stages current="studio" imageId={imageId} jobId={done?.id} />
-      <PageHead title="Studio" actions={done && <LinkButton to={`/results/${done.id}`}>Results and download <ArrowRight size={18} aria-hidden /></LinkButton>}>
-        <span className="[overflow-wrap:anywhere]">{photo.name}</span>
-      </PageHead>
+      <StageHead current="studio" imageId={imageId} jobId={done?.id} name={photo.name} actions={done && <LinkButton to={`/results/${done.id}`}>Results and download <ArrowRight size={18} aria-hidden /></LinkButton>} />
       {[problem, jobError, analysisError && !report ? analysisError : undefined, job?.status === "failed" ? job.message : undefined].filter(Boolean).map((m) => (
         <div key={m} className="mb-4"><ErrorNote retry={m === analysisError ? reanalyse : undefined}>{m}</ErrorNote></div>
       ))}
@@ -101,9 +98,9 @@ export default function Studio() {
             view={view} onView={setView} className={viewerHeight} label={mode !== "split" || !after ? (showAfter ? "After" : "Original") : undefined}
             overlay={(!after || mode === "original") && s?.satellites ? <TrailMarks trails={trails} chosen={chosen} width={photo.width} /> : null}>
             {running && job && (
-              <div role="status" className="absolute inset-x-0 bottom-0 bg-night/90 p-4 pr-52 backdrop-blur-sm">
+              <div role="status" className="absolute inset-x-0 bottom-0 bg-night/95 p-4 pr-52">
                 <p className="mb-2 text-[15px] font-medium">{job.message}</p>
-                <div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full bg-violet transition-[width] duration-300" style={{ width: `${Math.max(3, job.progress * 100)}%` }} /></div>
+                <div className="h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full bg-accent transition-[width] duration-300" style={{ width: `${Math.max(3, job.progress * 100)}%` }} /></div>
               </div>
             )}
           </Viewer>
@@ -121,7 +118,7 @@ export default function Studio() {
           )}
           {job && job.log.length > 0 && (
             <details className="mt-5 rounded-xl border border-line bg-panel" open={running}>
-              <summary className="px-5 py-3.5 font-semibold">Processing log</summary>
+              <summary className="px-5 py-3.5 font-medium">Processing log</summary>
               <ol className="max-h-64 space-y-1.5 overflow-y-auto px-5 pb-4 text-sm">
                 {job.log.map((l, i) => <li key={i} className="flex gap-4"><time className="readout shrink-0 text-faint">{new Date(l.time).toLocaleTimeString()}</time><span className="text-soft">{l.message}</span></li>)}
               </ol>
@@ -134,7 +131,7 @@ export default function Studio() {
             <Card className="!bg-raised">
               <h2 className="text-lg">Auto Enhance</h2>
               <p className="mt-1 mb-4 text-[15px] text-soft">Uses the measurements from your photo to choose the corrections.</p>
-              <Button className="w-full" busy={busy} onClick={() => start("auto")}>{!busy && <WandSparkles size={18} aria-hidden />}{running ? "Processing" : "Auto Enhance"}</Button>
+              <Button className="w-full" busy={busy} onClick={() => start("auto")}>{running ? "Processing" : "Auto Enhance"}</Button>
             </Card>
             <div className="divide-y divide-line rounded-xl border border-line bg-panel">
               <Control name="noise" on={s.noise} set={(v) => set("noise", v)} step={steps.noise} help="Removes grain while protecting faint stars.">
@@ -157,9 +154,9 @@ export default function Studio() {
                     {trails.map((t) => (
                       <li key={t.id}>
                         <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-line p-3 hover:border-edge">
-                          <input type="checkbox" checked={chosen.has(t.id)} className="mt-1 size-4 accent-violet"
+                          <input type="checkbox" checked={chosen.has(t.id)} className="mt-1 size-4 accent-accent"
                             onChange={(e) => { const n = new Set(chosen); if (e.target.checked) n.add(t.id); else n.delete(t.id); set("satellite_ids", [...n]); }} />
-                          <span className="min-w-0 text-sm"><span className="font-semibold">Line {t.id}</span> <span className={t.status === "confident" ? "text-sodium" : "text-soft"}>{t.status === "confident" ? "clear trail" : "uncertain"}, {Math.round(t.confidence * 100)}% sure</span><br /><span className="text-soft">{t.note}.</span></span>
+                          <span className="min-w-0 text-sm"><span className="font-medium">Line {t.id}</span> <span className={t.status === "confident" ? "text-sodium" : "text-soft"}>{t.status === "confident" ? "clear trail" : "uncertain"}, {Math.round(t.confidence * 100)}% sure</span><br /><span className="text-soft">{t.note}.</span></span>
                         </label>
                       </li>
                     ))}

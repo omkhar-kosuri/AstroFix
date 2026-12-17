@@ -1,10 +1,9 @@
 import { motion } from "framer-motion";
-import { ArrowRight, Camera, Smartphone, Sparkles, Telescope } from "lucide-react";
+import { ArrowRight, Camera, Smartphone, Telescope } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { Logo } from "../components/Shell";
-import { Starfield } from "../components/Starfield";
 import { LinkButton, Segments } from "../components/ui";
 import { FIT, Viewer } from "../components/Viewer";
 import { useLoad, useTitle } from "../lib/hooks";
@@ -52,7 +51,6 @@ export default function Landing() {
 
   return (
     <div className="relative overflow-x-clip">
-      <Starfield />
       <div className="relative">
         <header className="wrap flex h-20 items-center justify-between gap-4">
           <Logo />
@@ -66,10 +64,10 @@ export default function Landing() {
 
         <main>
           <section className="wrap pt-12 pb-20 md:pt-20">
-            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="grid items-end gap-x-12 gap-y-6 lg:grid-cols-[1.55fr_1fr]">
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} className="grid items-end gap-x-12 gap-y-6 lg:grid-cols-[1.55fr_1fr]">
               <div>
-                <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet/30 bg-violet/10 px-3 py-1.5 text-[12px] font-semibold tracking-wide text-lilac"><Sparkles size={14} aria-hidden /> Measured corrections for night skies</p>
-                <h1 className="text-[clamp(2.45rem,5vw,4.25rem)] leading-[1.02]">Clean the noise. <br /><span className="bg-linear-to-r from-ink via-lilac to-electric bg-clip-text text-transparent">Preserve the universe.</span></h1>
+                <p className="mb-4 text-soft">Measured corrections for night skies</p>
+                <h1 className="text-[clamp(2.45rem,5vw,4.25rem)] leading-[1.02]">Clean the noise. <br /><span className="text-soft">Preserve the universe.</span></h1>
               </div>
               <div>
                 <p className="max-w-[46ch] text-lg text-soft">AstroFix AI cleans and calibrates your night-sky photos, then checks the result star by star to show that nothing was made up.</p>
@@ -80,16 +78,16 @@ export default function Landing() {
               </div>
             </motion.div>
 
-            <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.12 }} className="mt-14">
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.06, ease: [0.22, 1, 0.36, 1] }} className="mt-14">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
                 <Segments label="Demonstration photo" value={demo} onChange={(v) => { setDemo(v); setView(FIT); }} options={(Object.keys(DEMOS) as DemoName[]).map((k) => ({ value: k, label: DEMOS[k].tab }))} />
                 <p className="text-sm text-soft">Drag the handle to compare</p>
               </div>
-              <div className="rounded-2xl bg-linear-to-br from-violet/30 via-edge/50 to-electric/25 p-px shadow-[0_22px_60px_rgb(0_0_0_/_0.28)]"><Viewer key={demo} cover width={d.w} height={d.h} src={`/demo/${demo}_before.jpg`} after={`/demo/${demo}_after.jpg`} alt="Before processing" view={view} onView={setView} className="h-[min(60vh,96vw)] border-0 sm:h-[clamp(19rem,66vh,44rem)]" /></div>
+              <div className="overflow-hidden rounded-2xl border border-line"><Viewer key={demo} cover width={d.w} height={d.h} src={`/demo/${demo}_before.jpg`} after={`/demo/${demo}_after.jpg`} alt="Before processing" view={view} onView={setView} className="h-[min(60vh,96vw)] border-0 sm:h-[clamp(19rem,66vh,44rem)]" /></div>
               <div className="mt-4 grid gap-x-10 gap-y-4 md:grid-cols-[1.2fr_1fr]">
                 <p className="max-w-[62ch] text-soft">{d.note}</p>
                 {run && (
-                  <dl className="grid grid-cols-3 gap-2 rounded-xl border border-line/80 bg-panel/70 p-3">
+                  <dl className="grid grid-cols-3 gap-2 rounded-xl border border-line bg-panel p-3">
                     <Figure label="Closeness to the true picture">{run.before.psnr_db?.toFixed(1)}<span className="text-faint"> to </span>{run.after.psnr_db?.toFixed(1)} dB</Figure>
                     <Figure label="Sources kept">{run.stars.matched_percent?.toFixed(1)}%</Figure>
                     <Figure label="New sources">{run.stars.new}</Figure>
@@ -99,14 +97,14 @@ export default function Landing() {
             </motion.div>
           </section>
 
-          <section id="how" className="scroll-mt-6 border-y border-line bg-panel/80 py-20">
+          <section id="how" className="scroll-mt-6 border-y border-line bg-panel py-20">
             <div className="wrap">
               <h2 className="text-3xl md:text-4xl">From upload to finished photo</h2>
               <ol className="mt-10 grid gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
                 {FLOW.map(([t, b], i) => (
-                  <li key={t} className="relative rounded-2xl border border-line/75 bg-night/20 p-5 shadow-[inset_0_1px_0_rgb(255_255_255_/_0.02)]">
-                    <span className="readout grid size-8 place-items-center rounded-lg bg-violet/15 text-sm text-lilac">{i + 1}</span>
-                    <h3 className="mt-1 text-xl">{t}</h3>
+                  <li key={t} className="relative rounded-2xl border border-line bg-night p-5">
+                    <span className="readout text-sm text-faint">{String(i + 1).padStart(2, "0")}</span>
+                    <h3 className="mt-2 text-xl">{t}</h3>
                     <p className="mt-1.5 text-soft">{b}</p>
                   </li>
                 ))}
@@ -120,22 +118,22 @@ export default function Landing() {
               <p className="mt-3 text-soft">Use one correction or all of them. They always run in the right order: calibration first, noise last.</p>
               <h3 className="mt-9 mb-3">Works with photos from</h3>
               <ul className="space-y-3 text-soft">
-                <li className="flex items-center gap-3"><Smartphone size={20} className="text-lilac" aria-hidden /> Phones: JPEG, PNG</li>
-                <li className="flex items-center gap-3"><Camera size={20} className="text-lilac" aria-hidden /> DSLR and mirrorless: RAW, TIFF, JPEG</li>
-                <li className="flex items-center gap-3"><Telescope size={20} className="text-lilac" aria-hidden /> Small telescopes: FITS, TIFF</li>
+                <li className="flex items-center gap-3"><Smartphone size={18} strokeWidth={1.5} className="text-faint" aria-hidden /> Phones: JPEG, PNG</li>
+                <li className="flex items-center gap-3"><Camera size={18} strokeWidth={1.5} className="text-faint" aria-hidden /> DSLR and mirrorless: RAW, TIFF, JPEG</li>
+                <li className="flex items-center gap-3"><Telescope size={18} strokeWidth={1.5} className="text-faint" aria-hidden /> Small telescopes: FITS, TIFF</li>
               </ul>
             </div>
             <dl className="grid content-start gap-x-10 sm:grid-cols-2">
               {FIXES.map(([t, b]) => (
                 <div key={t} className="border-t border-line py-5">
-                  <dt className="text-lg font-semibold">{t}</dt>
+                  <dt className="text-lg font-medium">{t}</dt>
                   <dd className="mt-1 text-soft">{b}</dd>
                 </div>
               ))}
             </dl>
           </section>
 
-          <section id="accuracy" className="scroll-mt-6 border-t border-line bg-panel/80 py-20">
+          <section id="accuracy" className="scroll-mt-6 border-t border-line bg-panel py-20">
             <div className="wrap grid gap-x-16 gap-y-10 lg:grid-cols-2">
               <div>
                 <h2 className="text-3xl md:text-4xl">It is built not to invent stars</h2>
@@ -144,8 +142,8 @@ export default function Landing() {
               </div>
               <ol className="space-y-6">
                 {LOCKS.map(([t, b], i) => (
-                  <li key={t} className="flex gap-5 rounded-2xl border border-line/75 bg-night/25 p-5">
-                    <span className="readout grid size-10 shrink-0 place-items-center rounded-xl bg-violet font-medium shadow-[0_8px_18px_rgb(91_67_184_/_0.3)]">{i + 1}</span>
+                  <li key={t} className="flex gap-5 rounded-2xl border border-line bg-night p-5">
+                    <span className="readout shrink-0 pt-1 text-sm text-faint">{String(i + 1).padStart(2, "0")}</span>
                     <div><h3 className="text-lg">{t}</h3><p className="mt-1 text-soft">{b}</p></div>
                   </li>
                 ))}

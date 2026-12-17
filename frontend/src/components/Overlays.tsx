@@ -14,11 +14,11 @@ export function TrailMarks({ trails, chosen, width }: { trails: Trail[]; chosen?
         const gap = t.width + width / 160;
         const nx = (-(t.y2 - t.y1) / len) * gap, ny = ((t.x2 - t.x1) / len) * gap;
         const mx = t.x1 + (t.x2 - t.x1) * 0.3 + nx * 2, my = t.y1 + (t.y2 - t.y1) * 0.3 + ny * 2 + size;
-        const colour = picked ? "#f0a64b" : "#b9b4d6";
+        const colour = picked ? "#f0a64b" : "#a3a9b8";
         return (
           <g key={t.id} stroke={colour}>
             {[1, -1].map((s) => <line key={s} x1={t.x1 + nx * s} y1={t.y1 + ny * s} x2={t.x2 + nx * s} y2={t.y2 + ny * s} strokeWidth={1.75} strokeDasharray={picked ? undefined : "6 5"} {...FIXED} />)}
-            <circle cx={mx} cy={my} r={size * 0.72} fill="#0a0918" stroke={colour} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+            <circle cx={mx} cy={my} r={size * 0.72} fill="#0b0d14" stroke={colour} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
             <text x={mx} y={my} fill={colour} stroke="none" fontSize={size} fontWeight={700} textAnchor="middle" dominantBaseline="central">{t.id}</text>
           </g>
         );

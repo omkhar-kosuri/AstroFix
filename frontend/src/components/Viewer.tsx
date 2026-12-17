@@ -99,7 +99,7 @@ export function Viewer({ width, height, src, alt, after, afterAlt, view, onView,
   );
 
   return (
-    <div className={cx("relative overflow-hidden rounded-xl border border-line bg-black", className)}>
+    <div className={cx("relative overflow-hidden rounded-xl border border-line bg-[#07080d]", className)}>
       <div ref={box} className={cx("absolute inset-0", view.zoom > 1 ? "cursor-grab touch-none active:cursor-grabbing" : "touch-pan-y")}
         onPointerDown={(e) => { pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (view.zoom > 1) e.currentTarget.setPointerCapture(e.pointerId); }}
         onPointerMove={move} onPointerUp={(e) => pointers.current.delete(e.pointerId)} onPointerCancel={(e) => pointers.current.delete(e.pointerId)}
@@ -113,7 +113,7 @@ export function Viewer({ width, height, src, alt, after, afterAlt, view, onView,
       </div>
       {after && <Divider split={split} onSplit={setSplit} box={box} />}
       {failed && <p role="alert" className="absolute inset-0 grid place-items-center bg-black/80 p-6 text-center text-soft">This picture could not be loaded. Check that the backend is running, then reload the page.</p>}
-      {label && <span className="absolute top-3 left-3 rounded-md bg-night/85 px-2.5 py-1 text-[13px] font-semibold">{label}</span>}
+      {label && <span className="absolute top-3 left-3 rounded-md bg-night/85 px-2.5 py-1 text-[13px] font-medium">{label}</span>}
       {children}
       <div className="absolute right-3 bottom-3 flex items-center gap-0.5 rounded-lg border border-line bg-night/90 p-1">
         <IconButton label="Zoom out" onClick={() => zoomAt(1 / 1.5)} disabled={view.zoom <= 1}><ZoomOut size={18} /></IconButton>
@@ -136,8 +136,8 @@ function Divider({ split, onSplit, box }: { split: number; onSplit: (v: number) 
   };
   return (
     <>
-      <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-night/85 px-2.5 py-1 text-[13px] font-semibold text-sodium">Before</span>
-      <span className="pointer-events-none absolute top-3 right-3 rounded-md bg-night/85 px-2.5 py-1 text-[13px] font-semibold text-ink">After</span>
+      <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-night/85 px-2.5 py-1 text-[13px] font-medium text-sodium">Before</span>
+      <span className="pointer-events-none absolute top-3 right-3 rounded-md bg-night/85 px-2.5 py-1 text-[13px] font-medium text-ink">After</span>
       <div role="slider" tabIndex={0} aria-label="Before and after divider" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(split)}
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); set(e.clientX); }}
         onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && set(e.clientX)}
@@ -147,7 +147,7 @@ function Divider({ split, onSplit, box }: { split: number; onSplit: (v: number) 
         }}
         className="absolute inset-y-0 z-10 flex w-11 -translate-x-1/2 cursor-ew-resize touch-none justify-center" style={{ left: `${split}%` }}>
         <span className="h-full w-0.5 bg-white/90" />
-        <span className="absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-violet shadow-lg">
+        <span className="absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-night">
           <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="white" strokeWidth="2.500" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 7l-5 5 5 5M15 7l5 5-5 5" /></svg>
         </span>
       </div>

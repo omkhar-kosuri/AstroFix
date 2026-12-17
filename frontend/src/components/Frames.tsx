@@ -50,7 +50,7 @@ function FrameSlot({ kind, photo, accept, onChange }: { kind: FrameKind; photo: 
     <div className="flex min-w-0 flex-col rounded-lg border border-line bg-night/50 p-4"
       onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); add([...e.dataTransfer.files]); }}>
       <div className="flex items-start justify-between gap-3">
-        <h4 className="font-semibold">{FRAMES[kind].name}</h4>
+        <h4 className="font-medium">{FRAMES[kind].name}</h4>
         {frames.length > 0 && <span className="readout text-sm text-soft">{frames.filter((f) => f.usable).length} of {frames.length} usable</span>}
       </div>
       <p className="mt-1 mb-3 text-sm text-soft">{FRAMES[kind].help}</p>

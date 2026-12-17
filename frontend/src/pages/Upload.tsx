@@ -55,7 +55,7 @@ export default function Upload() {
             <Button look="secondary" onClick={() => setPhoto(undefined)}>Choose another</Button>
             <LinkButton to={`/analysis/${photo.id}`}>Analyse this photo <ArrowRight size={18} aria-hidden /></LinkButton>
           </>
-        }>You can analyse it now, or add calibration frames first.</PageHead>
+        }>Analyse it now, or add calibration frames first</PageHead>
         <div className="grid items-start gap-6 lg:grid-cols-[1fr_1.3fr]">
           <Card>
             <img src={urls.photo(photo.id, "auto", 1000)} alt={`Preview of ${photo.name}`} className="w-full rounded-lg bg-black" />
@@ -75,19 +75,19 @@ export default function Upload() {
 
   return (
     <>
-      <PageHead title="Upload a photo">One night-sky photo from any camera. Your original stays untouched while you explore the corrections.</PageHead>
+      <PageHead title="Upload a photo">One night-sky photo from any camera. Your original is never changed</PageHead>
       {offline && <div className="mb-5"><ErrorNote retry={reload}>{offline}</ErrorNote></div>}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div>
           <fieldset className="mb-5">
-            <legend className="mb-2 font-semibold">What did you take it with?</legend>
+            <legend className="mb-2 font-medium">What did you take it with?</legend>
             <div className="grid gap-3 sm:grid-cols-3">
               {(Object.keys(CAMERAS) as CameraType[]).map((c) => {
                 const Icon = ICONS[c];
                 return (
-                  <label key={c} className={cx("flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border px-4 font-medium shadow-[inset_0_1px_0_rgb(255_255_255_/_0.02)] transition-colors has-focus-visible:outline-2 has-focus-visible:outline-electric", camera === c ? "border-violet bg-violet/15 text-ink" : "border-line bg-panel/70 text-soft hover:border-edge hover:text-ink")}>
+                  <label key={c} className={cx("flex min-h-14 cursor-pointer items-center gap-3 rounded-xl border px-4 font-medium transition-colors has-focus-visible:outline-2 has-focus-visible:outline-accent", camera === c ? "border-accent bg-raised text-ink" : "border-line bg-panel text-soft hover:border-edge hover:text-ink")}>
                     <input type="radio" name="camera" value={c} checked={camera === c} onChange={() => setCamera(c)} className="sr-only" />
-                    <Icon size={21} className={camera === c ? "text-lilac" : "text-faint"} aria-hidden /> {CAMERAS[c]}
+                    <Icon size={18} strokeWidth={1.5} className={camera === c ? "text-ink" : "text-faint"} aria-hidden /> {CAMERAS[c]}
                   </label>
                 );
               })}
@@ -95,20 +95,19 @@ export default function Upload() {
           </fieldset>
           <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
             onDrop={(e) => { e.preventDefault(); setOver(false); take([...e.dataTransfer.files]); }}
-            className={cx("relative grid min-h-80 place-items-center overflow-hidden rounded-2xl border-2 border-dashed p-6 text-center shadow-[0_16px_38px_rgb(0_0_0_/_0.12)] transition-all", over ? "border-violet bg-violet/15 shadow-[0_0_0_5px_rgb(139_108_240_/_0.10)]" : "border-edge bg-panel/75 hover:border-lilac/70")}>
-            <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_28%,rgb(139_108_240_/_0.13),transparent_42%)]" />
+            className={cx("relative grid min-h-80 place-items-center overflow-hidden rounded-2xl border-2 border-dashed p-6 text-center transition-colors", over ? "border-accent bg-raised" : "border-edge bg-panel hover:border-faint")}>
             {progress === undefined ? (
               <div className="relative">
-                <span className="mx-auto grid size-16 place-items-center rounded-2xl border border-violet/30 bg-violet/10 text-lilac shadow-[0_10px_28px_rgb(91_67_184_/_0.18)]"><ImageUp size={31} strokeWidth={1.5} aria-hidden /></span>
-                <p className="mt-4 text-xl font-semibold">Drop your photo here</p>
+                <span className="mx-auto grid size-14 place-items-center rounded-xl border border-line bg-raised text-soft"><ImageUp size={24} strokeWidth={1.5} aria-hidden /></span>
+                <p className="mt-4 text-xl font-medium">Drop your photo here</p>
                 <p className="mt-1 mb-5 text-soft">or choose a single photo from your device</p>
                 <input ref={input} type="file" accept={accept} className="sr-only" tabIndex={-1} aria-label="Photo file" onChange={(e) => { take([...(e.target.files ?? [])]); e.target.value = ""; }} />
                 <Button onClick={() => input.current?.click()} disabled={!formats}>Browse files</Button>
               </div>
             ) : (
               <div role="status" className="relative w-full max-w-sm">
-                <p className="mb-3 font-semibold">{progress < 1 ? `Uploading, ${Math.round(progress * 100)}%` : "Reading the photo"}</p>
-                <div className="h-2 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-linear-to-r from-violet to-electric transition-[width]" style={{ width: `${Math.max(3, progress * 100)}%` }} /></div>
+                <p className="mb-3 font-medium">{progress < 1 ? `Uploading, ${Math.round(progress * 100)}%` : "Reading the photo"}</p>
+                <div className="h-2 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${Math.max(3, progress * 100)}%` }} /></div>
                 <p className="mt-3 text-sm text-soft">Your original file is never edited.</p>
               </div>
             )}
@@ -131,7 +130,7 @@ export default function Upload() {
                 ["1", "We inspect the file", "Broken, oversized and unsupported photos are refused before they are saved."],
                 ["2", "You see the measurements", "Noise, glow, trails and sensor faults are measured before anything changes."],
                 ["3", "You stay in control", "Use Auto Enhance or select exactly which corrections to apply."],
-              ].map(([n, title, copy]) => <li key={n} className="flex gap-3"><span className="readout grid size-6 shrink-0 place-items-center rounded-full bg-violet/15 text-xs text-lilac">{n}</span><p><strong className="block text-ink">{title}</strong><span className="text-soft">{copy}</span></p></li>)}
+              ].map(([n, title, copy]) => <li key={n} className="flex gap-3"><span className="readout grid size-6 shrink-0 place-items-center rounded-full border border-line text-xs text-soft">{n}</span><p><strong className="block text-ink">{title}</strong><span className="text-soft">{copy}</span></p></li>)}
             </ol>
           </Card>
           <Card className="border-clear/25 bg-clear/[0.045]">

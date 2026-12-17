@@ -1,11 +1,11 @@
-import { ArrowRight, WandSparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { Histogram, SkyProfile } from "../components/Charts";
 import { HotMarks, TrailMarks } from "../components/Overlays";
-import { Stages } from "../components/Shell";
-import { Button, Card, ErrorNote, LinkButton, Loading, PageHead, Segments, Tag } from "../components/ui";
+import { StageHead } from "../components/Shell";
+import { Button, Card, ErrorNote, LinkButton, Loading, Segments, Tag } from "../components/ui";
 import { FIT, Viewer, viewerHeight } from "../components/Viewer";
 import { api, urls } from "../lib/api";
 import { CAMERAS, count, FRAMES, OPERATIONS, percent } from "../lib/format";
@@ -44,13 +44,12 @@ export default function Analysis() {
 
   return (
     <>
-      <Stages current="analysis" imageId={imageId} />
-      <PageHead title="Analysis" actions={r && (
+      <StageHead current="analysis" imageId={imageId} name={photo.name} actions={r && (
         <>
           <LinkButton to={`/studio/${imageId}`} look="secondary">Adjust it myself</LinkButton>
-          <Button onClick={auto} busy={busy}>{!busy && <WandSparkles size={18} aria-hidden />} Auto Enhance</Button>
+          <Button onClick={auto} busy={busy}>Auto Enhance</Button>
         </>
-      )}><span className="[overflow-wrap:anywhere]">{photo.name}</span></PageHead>
+      )} />
       {problem && <div className="mb-5"><ErrorNote>{problem}</ErrorNote></div>}
       {error && <div className="mb-5"><ErrorNote retry={reload}>{error}</ErrorNote></div>}
 
@@ -70,7 +69,7 @@ export default function Analysis() {
           <Card title="What we suggest">
             {fixes.length === 0 && <p className="text-soft">This photo already looks clean. You can still try any correction in the studio.</p>}
             <ul className="space-y-4">
-              {fixes.map((k) => <li key={k}><h4 className="font-semibold">{OPERATIONS[k]}</h4><p className="text-[15px] text-soft">{r.recommended[k].reason}</p></li>)}
+              {fixes.map((k) => <li key={k}><h4 className="font-medium">{OPERATIONS[k]}</h4><p className="text-[15px] text-soft">{r.recommended[k].reason}</p></li>)}
             </ul>
             {r.satellites.uncertain > 0 && r.satellites.confident === 0 && <p className="mt-4 text-[15px] text-soft">{r.recommended.satellites.reason}</p>}
           </Card>

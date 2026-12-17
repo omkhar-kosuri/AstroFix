@@ -33,7 +33,7 @@ export default function History() {
 
   return (
     <>
-      <PageHead title="History" actions={data && data.length > 0 && <Button look="secondary" onClick={() => setTarget("all")}>Delete all results</Button>}>Every photo you have processed.</PageHead>
+      <PageHead title="History" actions={data && data.length > 0 && <Button look="secondary" onClick={() => setTarget("all")}>Delete all results</Button>}>Every photo you have processed</PageHead>
       {error && <ErrorNote retry={reload}>{error}</ErrorNote>}
       {problem && <div className="mb-4"><ErrorNote>{problem}</ErrorNote></div>}
       {!data && !error && <Skeleton className="h-96" />}
