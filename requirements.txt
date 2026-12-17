@@ -14,7 +14,7 @@ astropy>=6.1
 tifffile>=2024.5
 imagecodecs>=2024.1
 Pillow>=10.3
-rawpy>=0.21
+rawpy>=0.28.0
 # AI (the CPU build is enough to run and train the small model)
 torch>=2.3
 # Tests
