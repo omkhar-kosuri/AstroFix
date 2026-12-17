@@ -150,6 +150,8 @@ These files have not been tried on Render, Vercel or Docker yet.
 
 **Free temporary address:** install Cloudflare's tool with `winget install --id Cloudflare.cloudflared`, then double-click `share.bat`. It shares the copy running on your laptop at a random `trycloudflare.com` address, optionally only with the email addresses you enter. The address changes each time and works only while the laptop is on.
 
+**Vercel website + backend on this PC (free):** run `powershell -ExecutionPolicy Bypass -File scripts\start-public.ps1`. It starts the backend, opens a `trycloudflare.com` tunnel to it, and redeploys the Vercel website (`vercel` CLI, logged in and linked in `frontend/`) with `VITE_API_URL` set to the tunnel, so https://astrofix-ai.vercel.app works while the window stays open. Run it again after a restart: the tunnel address changes each time. Logs go to `storage/logs/`.
+
 ## 14. Known limitations
 
 - A 12-megapixel photo takes about 30 seconds on a laptop processor with the network, or 20 with the starlet method. Larger photos take longer and need more memory.
