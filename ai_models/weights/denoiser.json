@@ -1,0 +1,225 @@
+{
+ "name": "AstroFix DnCNN",
+ "architecture": "dncnn",
+ "options": {
+  "depth": 8,
+  "width": 32
+ },
+ "parameters": 56289,
+ "training_data": "simulated",
+ "trained_at": "2026-12-12T10:23:39+00:00",
+ "images": {
+  "train": 64,
+  "val": 12,
+  "test": 12
+ },
+ "epochs": 25,
+ "best_val_loss": 0.01164,
+ "seed": 7,
+ "history": [
+  {
+   "epoch": 1,
+   "train_loss": 0.07438,
+   "val_loss": 0.03503
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.02802,
+   "val_loss": 0.02335
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.02063,
+   "val_loss": 0.02835
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.02348,
+   "val_loss": 0.01854
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.02104,
+   "val_loss": 0.01819
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.01931,
+   "val_loss": 0.01665
+  },
+  {
+   "epoch": 7,
+   "train_loss": 0.01676,
+   "val_loss": 0.01632
+  },
+  {
+   "epoch": 8,
+   "train_loss": 0.01612,
+   "val_loss": 0.01503
+  },
+  {
+   "epoch": 9,
+   "train_loss": 0.01617,
+   "val_loss": 0.0151
+  },
+  {
+   "epoch": 10,
+   "train_loss": 0.01685,
+   "val_loss": 0.01446
+  },
+  {
+   "epoch": 11,
+   "train_loss": 0.01614,
+   "val_loss": 0.01455
+  },
+  {
+   "epoch": 12,
+   "train_loss": 0.01485,
+   "val_loss": 0.01354
+  },
+  {
+   "epoch": 13,
+   "train_loss": 0.01425,
+   "val_loss": 0.0134
+  },
+  {
+   "epoch": 14,
+   "train_loss": 0.01469,
+   "val_loss": 0.01338
+  },
+  {
+   "epoch": 15,
+   "train_loss": 0.01334,
+   "val_loss": 0.01501
+  },
+  {
+   "epoch": 16,
+   "train_loss": 0.01338,
+   "val_loss": 0.01245
+  },
+  {
+   "epoch": 17,
+   "train_loss": 0.01203,
+   "val_loss": 0.01296
+  },
+  {
+   "epoch": 18,
+   "train_loss": 0.01142,
+   "val_loss": 0.01268
+  },
+  {
+   "epoch": 19,
+   "train_loss": 0.01312,
+   "val_loss": 0.01241
+  },
+  {
+   "epoch": 20,
+   "train_loss": 0.01364,
+   "val_loss": 0.01184
+  },
+  {
+   "epoch": 21,
+   "train_loss": 0.01274,
+   "val_loss": 0.01174
+  },
+  {
+   "epoch": 22,
+   "train_loss": 0.01209,
+   "val_loss": 0.01174
+  },
+  {
+   "epoch": 23,
+   "train_loss": 0.01262,
+   "val_loss": 0.01182
+  },
+  {
+   "epoch": 24,
+   "train_loss": 0.01139,
+   "val_loss": 0.01168
+  },
+  {
+   "epoch": 25,
+   "train_loss": 0.0116,
+   "val_loss": 0.01164
+  }
+ ],
+ "metrics": {
+  "simulated_test": {
+   "images": 12,
+   "scores": {
+    "noisy input": {
+     "psnr_db": 39.24,
+     "ssim": 0.8229
+    },
+    "starlet": {
+     "psnr_db": 49.31,
+     "ssim": 0.981
+    },
+    "nlm": {
+     "psnr_db": 52.37,
+     "ssim": 0.9939
+    },
+    "bilateral": {
+     "psnr_db": 49.21,
+     "ssim": 0.9823
+    },
+    "neural network": {
+     "psnr_db": 55.51,
+     "ssim": 0.997
+    }
+   }
+  },
+  "hubble_added_noise": {
+   "images": 3,
+   "scores": {
+    "noisy input": {
+     "psnr_db": 28.9,
+     "ssim": 0.6266
+    },
+    "starlet": {
+     "psnr_db": 32.51,
+     "ssim": 0.767
+    },
+    "nlm": {
+     "psnr_db": 32.98,
+     "ssim": 0.7876
+    },
+    "bilateral": {
+     "psnr_db": 32.83,
+     "ssim": 0.7883
+    },
+    "neural network": {
+     "psnr_db": 32.9,
+     "ssim": 0.772
+    }
+   },
+   "note": "Real Hubble Deep Field photo with noise we added. Never used in training."
+  },
+  "invented_on_empty_sky": {
+   "fields": 6,
+   "pixels": 1572864,
+   "new_sources": {
+    "starlet": 0,
+    "nlm": 0,
+    "neural network": 0
+   }
+  },
+  "injected_stars_kept_percent": {
+   "starlet": {
+    "3_sigma": 96.2,
+    "5_sigma": 100.0,
+    "10_sigma": 100.0
+   },
+   "nlm": {
+    "3_sigma": 100.0,
+    "5_sigma": 100.0,
+    "10_sigma": 100.0
+   },
+   "neural network": {
+    "3_sigma": 96.2,
+    "5_sigma": 100.0,
+    "10_sigma": 100.0
+   }
+  }
+ }
+}

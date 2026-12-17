@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+dist/
+storage/
+.env
+.claude/
+dataset/raw/*
+!dataset/raw/.gitkeep
+AstroFix-AI.zip

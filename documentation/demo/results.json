@@ -1,0 +1,571 @@
+{
+ "hubble": {
+  "sample": {
+   "title": "Hubble Deep Field with added faults",
+   "description": "A real NASA/ESA Hubble photo. The noise, glow, satellite trail and hot pixels were added by us, so the correct answer is known.",
+   "kind": "Real photo, simulated faults",
+   "camera_type": "telescope"
+  },
+  "analysis": {
+   "noise_percent_of_sky": 22.83,
+   "sky_variation_percent": 161.7,
+   "hot_pixels": 641,
+   "trails": [
+    {
+     "id": 1,
+     "x1": 1.18,
+     "y1": 610.694,
+     "x2": 999.956,
+     "y2": 210.41,
+     "width": 3.0,
+     "length": 1076.0,
+     "snr": 5.832,
+     "continuity": 1.0,
+     "evenness": 0.93,
+     "confidence": 0.95,
+     "status": "confident",
+     "note": "Long, continuous and even"
+    }
+   ],
+   "stars": 2326
+  },
+  "methods": {
+   "starlet": {
+    "seconds": 8.11,
+    "before": {
+     "mse": 0.002889344207714299,
+     "psnr_db": 25.392007175513143,
+     "ssim": 0.6955922321661641
+    },
+    "after": {
+     "mse": 0.00046694335267515003,
+     "psnr_db": 33.307358027589665,
+     "ssim": 0.8569803427833333
+    },
+    "stars": {
+     "original": 2079,
+     "result": 2061,
+     "matched": 2061,
+     "matched_percent": 99.13,
+     "missing": 18,
+     "missing_unexplained": 18,
+     "new": 0,
+     "new_unexplained": 0,
+     "hot_pixels_excluded": 98,
+     "on_trail_excluded": 149,
+     "median_shift_px": 0.03,
+     "p95_shift_px": 0.19,
+     "median_brightness_ratio": 0.987
+    },
+    "noise": {
+     "before": 0.024225488305091858,
+     "after": 0.0054021961987018585
+    },
+    "guard": {
+     "pixels_limited_fraction": 2.293577981651376e-06,
+     "new_sources_reverted": 11,
+     "stars_restored": 16
+    },
+    "concerns": [
+     "18 star(s) detected in the original are missing from the result."
+    ],
+    "steps": [
+     {
+      "operation": "hot_pixels",
+      "status": "applied",
+      "detail": "Repaired 490 hot pixel(s).",
+      "seconds": 0.34
+     },
+     {
+      "operation": "satellites",
+      "status": "applied",
+      "detail": "Removed 1 trail(s). The trail's light was subtracted, keeping the stars beneath it.",
+      "seconds": 2.371
+     },
+     {
+      "operation": "background",
+      "status": "applied",
+      "detail": "Reduced sky variation from 162.6% to 0.3% of the original sky level. 4% of the sky was bright enough to be real structure and was kept out of the model.",
+      "seconds": 0.935
+     },
+     {
+      "operation": "noise",
+      "status": "applied",
+      "detail": "Pixel noise reduced by 78% (starlet).",
+      "seconds": 3.44
+     },
+     {
+      "operation": "validation",
+      "status": "applied",
+      "detail": "Some changes need a person to check them.",
+      "seconds": 1.011
+     }
+    ]
+   },
+   "dncnn": {
+    "seconds": 7.01,
+    "before": {
+     "mse": 0.002889344207714299,
+     "psnr_db": 25.392007175513143,
+     "ssim": 0.6955922321661641
+    },
+    "after": {
+     "mse": 0.0004885955577348583,
+     "psnr_db": 33.11050485909468,
+     "ssim": 0.8466536766411535
+    },
+    "stars": {
+     "original": 2079,
+     "result": 2052,
+     "matched": 2052,
+     "matched_percent": 98.7,
+     "missing": 27,
+     "missing_unexplained": 27,
+     "new": 0,
+     "new_unexplained": 0,
+     "hot_pixels_excluded": 98,
+     "on_trail_excluded": 149,
+     "median_shift_px": 0.038,
+     "p95_shift_px": 0.258,
+     "median_brightness_ratio": 0.993
+    },
+    "noise": {
+     "before": 0.024225488305091858,
+     "after": 0.004754125606268644
+    },
+    "guard": {
+     "pixels_limited_fraction": 0.00037920489296636086,
+     "new_sources_reverted": 11,
+     "stars_restored": 4
+    },
+    "concerns": [
+     "27 star(s) detected in the original are missing from the result."
+    ],
+    "steps": [
+     {
+      "operation": "hot_pixels",
+      "status": "applied",
+      "detail": "Repaired 490 hot pixel(s).",
+      "seconds": 0.301
+     },
+     {
+      "operation": "satellites",
+      "status": "applied",
+      "detail": "Removed 1 trail(s). The trail's light was subtracted, keeping the stars beneath it.",
+      "seconds": 1.913
+     },
+     {
+      "operation": "background",
+      "status": "applied",
+      "detail": "Reduced sky variation from 162.6% to 0.3% of the original sky level. 4% of the sky was bright enough to be real structure and was kept out of the model.",
+      "seconds": 0.845
+     },
+     {
+      "operation": "noise",
+      "status": "applied",
+      "detail": "Pixel noise reduced by 80% (DnCNN neural network).",
+      "seconds": 3.166
+     },
+     {
+      "operation": "validation",
+      "status": "applied",
+      "detail": "Some changes need a person to check them.",
+      "seconds": 0.775
+     }
+    ]
+   }
+  }
+ },
+ "camera": {
+  "sample": {
+   "title": "Simulated DSLR session with calibration frames",
+   "description": "A computer-generated sky with dark, flat and bias frames. Not a real observation.",
+   "kind": "Fully simulated",
+   "camera_type": "dslr"
+  },
+  "analysis": {
+   "noise_percent_of_sky": 3.79,
+   "sky_variation_percent": 46.4,
+   "hot_pixels": 324,
+   "trails": [
+    {
+     "id": 1,
+     "x1": 839.0,
+     "y1": 593.0,
+     "x2": 839.0,
+     "y2": 1.0,
+     "width": 8.0,
+     "length": 592.0,
+     "snr": 1.716,
+     "continuity": 1.0,
+     "evenness": 0.885,
+     "confidence": 0.6,
+     "status": "uncertain",
+     "note": "Lies exactly along the sensor grid, so it may be sensor banding"
+    },
+    {
+     "id": 2,
+     "x1": 371.0,
+     "y1": 599.0,
+     "x2": 371.0,
+     "y2": 1.0,
+     "width": 4.0,
+     "length": 598.0,
+     "snr": 1.767,
+     "continuity": 1.0,
+     "evenness": 0.908,
+     "confidence": 0.6,
+     "status": "uncertain",
+     "note": "Lies exactly along the sensor grid, so it may be sensor banding"
+    },
+    {
+     "id": 3,
+     "x1": 387.47,
+     "y1": 585.0,
+     "x2": 386.29,
+     "y2": 358.0,
+     "width": 4.0,
+     "length": 227.0,
+     "snr": 1.256,
+     "continuity": 1.0,
+     "evenness": 0.824,
+     "confidence": 0.6,
+     "status": "uncertain",
+     "note": "Lies exactly along the sensor grid, so it may be sensor banding"
+    }
+   ],
+   "stars": 449
+  },
+  "methods": {
+   "starlet": {
+    "seconds": 5.01,
+    "before": {
+     "mse": 0.00026672984132956515,
+     "psnr_db": 35.73928393384862,
+     "ssim": 0.9454944501820897
+    },
+    "after": {
+     "mse": 1.5409389864424162e-05,
+     "psnr_db": 48.122145568532645,
+     "ssim": 0.9967176342920289
+    },
+    "stars": {
+     "original": 137,
+     "result": 138,
+     "matched": 137,
+     "matched_percent": 100.0,
+     "missing": 0,
+     "missing_unexplained": 0,
+     "new": 1,
+     "new_unexplained": 1,
+     "hot_pixels_excluded": 312,
+     "on_trail_excluded": 0,
+     "median_shift_px": 0.12,
+     "p95_shift_px": 0.565,
+     "median_brightness_ratio": 0.989
+    },
+    "noise": {
+     "before": 0.0039698137397613,
+     "after": 0.0012481461744755507
+    },
+    "guard": {
+     "pixels_limited_fraction": 0.0,
+     "new_sources_reverted": 0,
+     "stars_restored": 3
+    },
+    "concerns": [
+     "1 source(s) appear in the result that were not detected in the original."
+    ],
+    "steps": [
+     {
+      "operation": "dark",
+      "status": "applied",
+      "detail": "Dark calibration used 5 frame(s).",
+      "seconds": 2.349
+     },
+     {
+      "operation": "bias",
+      "status": "applied",
+      "detail": "Bias calibration used 5 frame(s).",
+      "seconds": 2.349
+     },
+     {
+      "operation": "flat",
+      "status": "applied",
+      "detail": "Flat calibration used 5 frame(s).",
+      "seconds": 2.349
+     },
+     {
+      "operation": "hot_pixels",
+      "status": "applied",
+      "detail": "Repaired 324 hot pixel(s). The dark frames were used to locate them.",
+      "seconds": 0.151
+     },
+     {
+      "operation": "background",
+      "status": "applied",
+      "detail": "Reduced sky variation from 59.8% to 0.1% of the original sky level. 19% of the sky was bright enough to be real structure and was kept out of the model.",
+      "seconds": 0.648
+     },
+     {
+      "operation": "noise",
+      "status": "applied",
+      "detail": "Pixel noise reduced by 60% (starlet).",
+      "seconds": 1.38
+     },
+     {
+      "operation": "validation",
+      "status": "applied",
+      "detail": "Some changes need a person to check them.",
+      "seconds": 0.47
+     }
+    ]
+   },
+   "dncnn": {
+    "seconds": 5.53,
+    "before": {
+     "mse": 0.00026672984132956515,
+     "psnr_db": 35.73928393384862,
+     "ssim": 0.9454944501820897
+    },
+    "after": {
+     "mse": 1.4263383272575528e-05,
+     "psnr_db": 48.4577744767256,
+     "ssim": 0.9978033673459862
+    },
+    "stars": {
+     "original": 137,
+     "result": 138,
+     "matched": 137,
+     "matched_percent": 100.0,
+     "missing": 0,
+     "missing_unexplained": 0,
+     "new": 1,
+     "new_unexplained": 1,
+     "hot_pixels_excluded": 312,
+     "on_trail_excluded": 0,
+     "median_shift_px": 0.114,
+     "p95_shift_px": 0.527,
+     "median_brightness_ratio": 0.99
+    },
+    "noise": {
+     "before": 0.0039698137397613,
+     "after": 0.0011457421351224184
+    },
+    "guard": {
+     "pixels_limited_fraction": 0.0,
+     "new_sources_reverted": 0,
+     "stars_restored": 16
+    },
+    "concerns": [
+     "1 source(s) appear in the result that were not detected in the original."
+    ],
+    "steps": [
+     {
+      "operation": "dark",
+      "status": "applied",
+      "detail": "Dark calibration used 5 frame(s).",
+      "seconds": 2.343
+     },
+     {
+      "operation": "bias",
+      "status": "applied",
+      "detail": "Bias calibration used 5 frame(s).",
+      "seconds": 2.343
+     },
+     {
+      "operation": "flat",
+      "status": "applied",
+      "detail": "Flat calibration used 5 frame(s).",
+      "seconds": 2.343
+     },
+     {
+      "operation": "hot_pixels",
+      "status": "applied",
+      "detail": "Repaired 324 hot pixel(s). The dark frames were used to locate them.",
+      "seconds": 0.152
+     },
+     {
+      "operation": "background",
+      "status": "applied",
+      "detail": "Reduced sky variation from 59.8% to 0.1% of the original sky level. 19% of the sky was bright enough to be real structure and was kept out of the model.",
+      "seconds": 0.641
+     },
+     {
+      "operation": "noise",
+      "status": "applied",
+      "detail": "Pixel noise reduced by 63% (DnCNN neural network).",
+      "seconds": 1.919
+     },
+     {
+      "operation": "validation",
+      "status": "applied",
+      "detail": "Some changes need a person to check them.",
+      "seconds": 0.463
+     }
+    ]
+   }
+  }
+ },
+ "phone": {
+  "sample": {
+   "title": "Simulated phone photo under city lights",
+   "description": "A computer-generated JPEG with strong light pollution, blotchy noise and a faint trail. Not a real observation.",
+   "kind": "Fully simulated",
+   "camera_type": "mobile"
+  },
+  "analysis": {
+   "noise_percent_of_sky": 6.32,
+   "sky_variation_percent": 128.6,
+   "hot_pixels": 0,
+   "trails": [
+    {
+     "id": 1,
+     "x1": 1.194,
+     "y1": 831.505,
+     "x2": 1438.095,
+     "y2": 909.241,
+     "width": 3.0,
+     "length": 1439.0,
+     "snr": 4.361,
+     "continuity": 1.0,
+     "evenness": 0.963,
+     "confidence": 0.95,
+     "status": "confident",
+     "note": "Long, continuous and even"
+    }
+   ],
+   "stars": 364
+  },
+  "methods": {
+   "starlet": {
+    "seconds": 7.57,
+    "before": {
+     "mse": 0.004052194283997025,
+     "psnr_db": 23.923097403983643,
+     "ssim": 0.7262569923949815
+    },
+    "after": {
+     "mse": 6.053586245806803e-05,
+     "psnr_db": 42.179872657883735,
+     "ssim": 0.9708831362769504
+    },
+    "stars": {
+     "original": 227,
+     "result": 227,
+     "matched": 227,
+     "matched_percent": 100.0,
+     "missing": 0,
+     "missing_unexplained": 0,
+     "new": 0,
+     "new_unexplained": 0,
+     "hot_pixels_excluded": 0,
+     "on_trail_excluded": 137,
+     "median_shift_px": 0.03,
+     "p95_shift_px": 0.215,
+     "median_brightness_ratio": 0.99
+    },
+    "noise": {
+     "before": 0.010916434425887226,
+     "after": 0.0039760517497584
+    },
+    "guard": {
+     "pixels_limited_fraction": 0.0,
+     "new_sources_reverted": 0,
+     "stars_restored": 1
+    },
+    "concerns": [],
+    "steps": [
+     {
+      "operation": "satellites",
+      "status": "applied",
+      "detail": "Removed 1 trail(s). The trail's light was subtracted, keeping the stars beneath it.",
+      "seconds": 2.084
+     },
+     {
+      "operation": "background",
+      "status": "applied",
+      "detail": "Reduced sky variation from 128.7% to 0.1% of the original sky level. 12% of the sky was bright enough to be real structure and was kept out of the model.",
+      "seconds": 1.111
+     },
+     {
+      "operation": "noise",
+      "status": "applied",
+      "detail": "Pixel noise reduced by 64% (starlet).",
+      "seconds": 3.217
+     },
+     {
+      "operation": "validation",
+      "status": "applied",
+      "detail": "No unexplained changes were found at this detection limit.",
+      "seconds": 1.14
+     }
+    ]
+   },
+   "dncnn": {
+    "seconds": 9.01,
+    "before": {
+     "mse": 0.004052194283997025,
+     "psnr_db": 23.923097403983643,
+     "ssim": 0.7262569923949815
+    },
+    "after": {
+     "mse": 5.15888193124641e-05,
+     "psnr_db": 42.87444411493805,
+     "ssim": 0.9793433746363515
+    },
+    "stars": {
+     "original": 227,
+     "result": 227,
+     "matched": 227,
+     "matched_percent": 100.0,
+     "missing": 0,
+     "missing_unexplained": 0,
+     "new": 0,
+     "new_unexplained": 0,
+     "hot_pixels_excluded": 0,
+     "on_trail_excluded": 137,
+     "median_shift_px": 0.031,
+     "p95_shift_px": 0.13,
+     "median_brightness_ratio": 0.998
+    },
+    "noise": {
+     "before": 0.010916434425887226,
+     "after": 0.003927970916473294
+    },
+    "guard": {
+     "pixels_limited_fraction": 1.6075102880658438e-05,
+     "new_sources_reverted": 0,
+     "stars_restored": 4
+    },
+    "concerns": [],
+    "steps": [
+     {
+      "operation": "satellites",
+      "status": "applied",
+      "detail": "Removed 1 trail(s). The trail's light was subtracted, keeping the stars beneath it.",
+      "seconds": 1.894
+     },
+     {
+      "operation": "background",
+      "status": "applied",
+      "detail": "Reduced sky variation from 128.7% to 0.1% of the original sky level. 12% of the sky was bright enough to be real structure and was kept out of the model.",
+      "seconds": 1.069
+     },
+     {
+      "operation": "noise",
+      "status": "applied",
+      "detail": "Pixel noise reduced by 64% (DnCNN neural network).",
+      "seconds": 4.88
+     },
+     {
+      "operation": "validation",
+      "status": "applied",
+      "detail": "No unexplained changes were found at this detection limit.",
+      "seconds": 1.159
+     }
+    ]
+   }
+  }
+ }
+}

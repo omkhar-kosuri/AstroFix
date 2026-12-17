@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: astrofix-api
+    runtime: docker
+    plan: standard # 2 GB of memory, enough for photos up to about 10 MP. Lower the limit below or pick a bigger plan
+    healthCheckPath: /api/health
+    envVars:
+      - key: ASTROFIX_MAX_MEGAPIXELS
+        value: 10
+      - key: ASTROFIX_STORAGE_DIR
+        value: /app/storage
+      - key: ASTROFIX_ALLOWED_ORIGINS
+        sync: false # the website's address, e.g. https://your-site.vercel.app

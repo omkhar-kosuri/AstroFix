@@ -1,0 +1,12 @@
+.venv
+.git
+.claude
+**/__pycache__
+**/node_modules
+frontend/dist
+storage
+dataset/raw
+tests
+*.pptx
+*.pdf
+*.zip
