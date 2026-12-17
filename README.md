@@ -185,3 +185,5 @@ The details, the settings and the known limits are in [SECURITY.md](SECURITY.md)
 ## 16. Credits
 
 Hubble Extreme Deep Field image: NASA, ESA. The copy used here ships with scikit-image. Other samples are simulated by this project and labelled that way in the app.
+
+The full list of data, papers, libraries, services, AI tools and design sources, with links, is in [REFERENCES.md](REFERENCES.md). The live demo script is in [documentation/DEMO.md](documentation/DEMO.md).
