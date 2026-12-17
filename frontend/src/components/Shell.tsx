@@ -110,7 +110,7 @@ export function Shell() {
       <div className="relative isolate min-h-dvh pb-24 sm:pb-0">
         <Backdrop url={backdrop} />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-raised focus:p-3">Skip to content</a>
-        <header className="sticky top-0 z-30">
+        <header className="sticky top-0 z-30 bg-gradient-to-b from-night/95 via-night/75 to-night/0 backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_75%,transparent)]">
           <div className="wrap flex h-20 items-center justify-between gap-4">
             <Logo />
             {/* A floating bar at the bottom on phones, within thumb reach; a pill in the header on larger screens. */}
