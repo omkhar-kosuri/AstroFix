@@ -159,6 +159,8 @@ The Vercel website is live at https://astrofix-ai.vercel.app. The Render and Doc
 
 **Free temporary address:** install Cloudflare's tool with `winget install --id Cloudflare.cloudflared`, then double-click `share.bat`. It shares the copy running on your laptop at a random `trycloudflare.com` address, optionally only with the email addresses you enter. The address changes each time and works only while the laptop is on.
 
+**Vercel website + backend on Azure (always on):** with an Azure for Students subscription, `scripts\deploy-azure.ps1` creates a small server that runs the backend around the clock over HTTPS and points the website at it. Step by step: [deploy/azure/README.md](deploy/azure/README.md).
+
 **Vercel website + backend on this PC (free):** run `powershell -ExecutionPolicy Bypass -File scripts\start-public.ps1`. It starts the backend, opens a `trycloudflare.com` tunnel to it, and redeploys the Vercel website (`vercel` CLI, logged in and linked in `frontend/`) with `VITE_API_URL` set to the tunnel, so https://astrofix-ai.vercel.app works while the window stays open. Run it again after a restart: the tunnel address changes each time. Logs go to `storage/logs/`.
 
 ## 14. Security and privacy

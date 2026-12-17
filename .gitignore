@@ -10,3 +10,4 @@ dataset/raw/*
 !dataset/raw/.gitkeep
 AstroFix-AI.zip
 dataset/benchmark/
+deploy/azure/azure-server.txt

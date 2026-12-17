@@ -1,0 +1,16 @@
+#cloud-config
+# Runs once when the Azure server is first created. deploy-azure.ps1 fills in __DOMAIN__ and __ORIGINS__.
+package_update: true
+packages:
+  - git
+  - docker.io
+  - docker-compose-v2
+swap:
+  filename: /swapfile
+  size: 2G
+  maxsize: 2G
+runcmd:
+  - systemctl enable --now docker
+  - git clone --depth 1 https://github.com/omkhar-kosuri/AstroFix.git /opt/astrofix
+  - printf 'DOMAIN=%s\nALLOWED_ORIGINS=%s\nMAX_MEGAPIXELS=12\n' '__DOMAIN__' '__ORIGINS__' > /opt/astrofix/deploy/azure/.env
+  - cd /opt/astrofix/deploy/azure && docker compose up -d --build

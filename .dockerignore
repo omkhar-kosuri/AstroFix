@@ -10,3 +10,6 @@ tests
 *.pptx
 *.pdf
 *.zip
+dataset/benchmark
+**/.env
+deploy/azure/azure-server.txt

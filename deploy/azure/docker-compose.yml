@@ -1,0 +1,38 @@
+# AstroFix backend on one server: the API, and Caddy in front of it for HTTPS.
+# Caddy gets and renews a free Let's Encrypt certificate for DOMAIN automatically.
+# Settings come from .env next to this file (written by cloud-init.yaml).
+services:
+  api:
+    build: ../..
+    restart: always
+    environment:
+      ASTROFIX_ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
+      ASTROFIX_MAX_MEGAPIXELS: ${MAX_MEGAPIXELS:-12}
+      ASTROFIX_STORAGE_DIR: /app/storage
+      # Caddy replaces any X-Forwarded-For a visitor sends with their real address, so it can be trusted.
+      ASTROFIX_TRUSTED_PROXY_HEADER: x-forwarded-for
+      ASTROFIX_API_DOCS: "false"
+    volumes:
+      - astrofix-data:/app/storage
+    expose:
+      - "8000"
+
+  caddy:
+    image: caddy:2
+    restart: always
+    depends_on:
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  astrofix-data:   # photos, results and the database survive restarts and updates
+  caddy-data:      # the HTTPS certificate
+  caddy-config:
