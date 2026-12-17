@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { Backdrop, Logo } from "../components/Shell";
-import { LinkButton, Segments } from "../components/ui";
+import { Eyebrow, LinkButton, Segments } from "../components/ui";
 import { FIT, Viewer } from "../components/Viewer";
 import { useLoad, useTitle } from "../lib/hooks";
 import type { Quality, Validation } from "../lib/types";
@@ -67,13 +67,13 @@ export default function Landing() {
           <section className="wrap pt-12 pb-20 md:pt-20">
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} className="grid items-end gap-x-12 gap-y-6 lg:grid-cols-[1.55fr_1fr]">
               <div>
-                <p className="mb-4 text-soft">Measured corrections for night skies</p>
-                <h1 className="text-[clamp(2.45rem,5vw,4.25rem)] leading-[1.02]">Clean the noise. <br /><span className="text-soft">Preserve the universe.</span></h1>
+                <Eyebrow className="mb-5">Measured corrections for night skies</Eyebrow>
+                <h1 className="text-[clamp(2.6rem,5.6vw,4.75rem)] leading-[1.02]">Clean the noise. <br /><span className="bg-[linear-gradient(90deg,#a3bdff,#3170ff)] bg-clip-text text-transparent">Preserve the universe.</span></h1>
               </div>
               <div>
                 <p className="max-w-[46ch] text-lg text-soft">AstroFix AI cleans and calibrates your night-sky photos, then checks the result star by star to show that nothing was made up.</p>
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <LinkButton to="/upload">Upload a photo <ArrowRight size={18} aria-hidden /></LinkButton>
+                  <LinkButton to="/upload" look="accent">Upload a photo <ArrowRight size={18} aria-hidden /></LinkButton>
                   <LinkButton to="/upload#samples" look="secondary">Try a sample</LinkButton>
                 </div>
               </div>
@@ -84,11 +84,11 @@ export default function Landing() {
                 <Segments label="Demonstration photo" value={demo} onChange={(v) => { setDemo(v); setView(FIT); }} options={(Object.keys(DEMOS) as DemoName[]).map((k) => ({ value: k, label: DEMOS[k].tab }))} />
                 <p className="text-sm text-soft">Drag the handle to compare</p>
               </div>
-              <div className="overflow-hidden rounded-2xl border border-line"><Viewer key={demo} cover width={d.w} height={d.h} src={`/demo/${demo}_before.jpg`} after={`/demo/${demo}_after.jpg`} alt="Before processing" view={view} onView={setView} className="h-[min(60vh,96vw)] border-0 sm:h-[clamp(19rem,66vh,44rem)]" /></div>
+              <div className="overflow-hidden rounded-[26px] border border-edge shadow-[0_40px_120px_-40px_rgb(49_112_255/0.55)]"><Viewer key={demo} cover width={d.w} height={d.h} src={`/demo/${demo}_before.jpg`} after={`/demo/${demo}_after.jpg`} alt="Before processing" view={view} onView={setView} className="h-[min(60vh,96vw)] border-0 sm:h-[clamp(19rem,66vh,44rem)]" /></div>
               <div className="mt-4 grid gap-x-10 gap-y-4 md:grid-cols-[1.2fr_1fr]">
                 <p className="max-w-[62ch] text-soft">{d.note}</p>
                 {run && (
-                  <dl className="grid grid-cols-3 gap-2 rounded-xl border border-line bg-panel p-3">
+                  <dl className="glass grid grid-cols-3 gap-2 rounded-[22px] p-4">
                     <Figure label="Closeness to the true picture">{run.before.psnr_db?.toFixed(1)}<span className="text-faint"> to </span>{run.after.psnr_db?.toFixed(1)} dB</Figure>
                     <Figure label="Sources kept">{run.stars.matched_percent?.toFixed(1)}%</Figure>
                     <Figure label="New sources">{run.stars.new}</Figure>
@@ -98,13 +98,14 @@ export default function Landing() {
             </motion.div>
           </section>
 
-          <section id="how" className="scroll-mt-6 border-y border-line bg-panel py-20">
+          <section id="how" className="scroll-mt-6 py-20">
             <div className="wrap">
+              <Eyebrow className="mb-4">How it works</Eyebrow>
               <h2 className="text-3xl md:text-4xl">From upload to finished photo</h2>
               <ol className="mt-10 grid gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
                 {FLOW.map(([t, b], i) => (
                   <li key={t} className="glass relative rounded-[22px] p-5">
-                    <span className="readout text-sm text-faint">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="figure text-[40px] leading-none text-ice">{String(i + 1).padStart(2, "0")}</span>
                     <h3 className="mt-2 text-xl">{t}</h3>
                     <p className="mt-1.5 text-soft">{b}</p>
                   </li>
@@ -115,18 +116,19 @@ export default function Landing() {
 
           <section id="features" className="wrap grid scroll-mt-6 gap-x-16 gap-y-10 py-20 lg:grid-cols-[1fr_1.7fr]">
             <div>
-              <h2 className="text-3xl md:text-4xl">What it fixes</h2>
+              <Eyebrow className="mb-4">Corrections</Eyebrow>
+              <h2 className="text-3xl md:text-[44px]">What it <span className="text-ice">fixes</span></h2>
               <p className="mt-3 text-soft">Use one correction or all of them. They always run in the right order: calibration first, noise last.</p>
               <h3 className="mt-9 mb-3">Works with photos from</h3>
               <ul className="space-y-3 text-soft">
-                <li className="flex items-center gap-3"><Smartphone size={18} strokeWidth={1.5} className="text-faint" aria-hidden /> Phones: JPEG, PNG</li>
-                <li className="flex items-center gap-3"><Camera size={18} strokeWidth={1.5} className="text-faint" aria-hidden /> DSLR and mirrorless: RAW, TIFF, JPEG</li>
-                <li className="flex items-center gap-3"><Telescope size={18} strokeWidth={1.5} className="text-faint" aria-hidden /> Small telescopes: FITS, TIFF</li>
+                <li className="flex items-center gap-3"><Smartphone size={18} strokeWidth={1.5} className="text-accent" aria-hidden /> Phones: JPEG, PNG</li>
+                <li className="flex items-center gap-3"><Camera size={18} strokeWidth={1.5} className="text-accent" aria-hidden /> DSLR and mirrorless: RAW, TIFF, JPEG</li>
+                <li className="flex items-center gap-3"><Telescope size={18} strokeWidth={1.5} className="text-accent" aria-hidden /> Small telescopes: FITS, TIFF</li>
               </ul>
             </div>
-            <dl className="grid content-start gap-x-10 sm:grid-cols-2">
+            <dl className="grid content-start gap-x-4 sm:grid-cols-2">
               {FIXES.map(([t, b]) => (
-                <div key={t} className="border-t border-line py-5">
+                <div key={t} className="glass mb-4 rounded-[20px] p-5 sm:mr-0">
                   <dt className="text-lg font-medium">{t}</dt>
                   <dd className="mt-1 text-soft">{b}</dd>
                 </div>
@@ -134,17 +136,18 @@ export default function Landing() {
             </dl>
           </section>
 
-          <section id="accuracy" className="scroll-mt-6 border-t border-line bg-panel py-20">
+          <section id="accuracy" className="scroll-mt-6 py-20">
             <div className="wrap grid gap-x-16 gap-y-10 lg:grid-cols-2">
               <div>
-                <h2 className="text-3xl md:text-4xl">It is built not to invent stars</h2>
+                <Eyebrow className="mb-4">Accuracy</Eyebrow>
+                <h2 className="text-3xl md:text-[44px]">Built <span className="text-ice">not to invent</span> stars</h2>
                 <p className="mt-4 max-w-[55ch] text-lg text-soft">A prettier photo with a star that was never there is worse than a noisy one. Three safeguards work on every photo.</p>
                 <p className="mt-4 max-w-[55ch] text-soft">This is a consistency check, not scientific proof. Anything fainter than about five times the noise is below what it can test, and the app says so in every report.</p>
               </div>
               <ol className="space-y-6">
                 {LOCKS.map(([t, b], i) => (
-                  <li key={t} className="flex gap-5 rounded-2xl border border-line bg-night p-5">
-                    <span className="readout shrink-0 pt-1 text-sm text-faint">{String(i + 1).padStart(2, "0")}</span>
+                  <li key={t} className="glass flex gap-5 rounded-[22px] p-5">
+                    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent/15 text-sm font-medium text-ice ring-1 ring-accent/40">{i + 1}</span>
                     <div><h3 className="text-lg">{t}</h3><p className="mt-1 text-soft">{b}</p></div>
                   </li>
                 ))}
@@ -153,13 +156,13 @@ export default function Landing() {
           </section>
 
           <section className="wrap py-20 text-center">
-            <h2 className="text-3xl md:text-4xl">See what is hiding in your photo</h2>
+            <h2 className="text-3xl md:text-[52px]">See what is <span className="text-ice">hiding</span> in your photo</h2>
             <p className="mx-auto mt-3 mb-7 max-w-[50ch] text-soft">Your original file is kept exactly as it was.</p>
-            <LinkButton to="/upload">Upload a photo <ArrowRight size={18} aria-hidden /></LinkButton>
+            <LinkButton to="/upload" look="accent">Upload a photo <ArrowRight size={18} aria-hidden /></LinkButton>
           </section>
         </main>
 
-        <footer className="border-t border-line bg-night">
+        <footer className="border-t border-line">
           <div className="wrap flex flex-wrap items-center justify-between gap-5 py-8 text-sm text-soft">
             <span>AstroFix AI, by team data docs for Cosmothon 2026</span>
             <nav aria-label="Footer" className="flex flex-wrap gap-5">
@@ -178,8 +181,8 @@ export default function Landing() {
 function Figure({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col-reverse justify-end px-2">
-      <dt className="text-sm text-soft">{label}</dt>
-      <dd className="readout text-lg font-medium">{children}</dd>
+      <dt className="text-xs text-faint">{label}</dt>
+      <dd className="figure text-[26px] leading-tight">{children}</dd>
     </div>
   );
 }

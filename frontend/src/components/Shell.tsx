@@ -8,9 +8,11 @@ import { cx } from "./ui";
 
 export function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2.5 text-[17px] font-medium [font-stretch:108%]">
-      <span className="grid size-10 place-items-center rounded-full bg-white/[0.06] ring-1 ring-white/10"><Reticle className="size-6 text-accent" /></span>
-      <span className="hidden sm:inline">AstroFix AI</span>
+    <Link to="/" className="flex items-center gap-2.5 text-[18px] font-medium tracking-tight">
+      <span className="grid size-10 place-items-center rounded-[13px] bg-[linear-gradient(145deg,#5b8fff,#2458e6)] shadow-[0_8px_24px_-6px_rgb(49_112_255/0.8),inset_0_1px_0_rgb(255_255_255/0.35)]">
+        <Reticle className="size-6 text-white" />
+      </span>
+      <span className="hidden sm:inline">AstroFix<span className="text-ice"> AI</span></span>
     </Link>
   );
 }
@@ -43,25 +45,30 @@ export function useBackdrop(url: string | null | undefined) {
   }, [url, set]);
 }
 
+/** Deep navy with soft blue glows; a page about one photo shows that photo, tinted blue, behind the glass. */
 export function Backdrop({ url }: { url: string | null }) {
-  const src = url ?? "/backdrop.jpg";
-  const [shown, setShown] = useState(src);
+  const [shown, setShown] = useState(url);
   useEffect(() => {
+    if (!url) { setShown(null); return; }
     // Swap only once the new picture has loaded, so the sky never flashes black.
     const img = new Image();
-    img.onload = () => setShown(src);
-    img.src = src;
-  }, [src]);
+    img.onload = () => setShown(url);
+    img.src = url;
+  }, [url]);
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-night">
+      <div className="absolute -top-[18%] -left-[12%] size-[55vmax] rounded-full bg-[radial-gradient(closest-side,rgb(49_112_255/0.32),transparent)] blur-2xl" />
+      <div className="absolute top-[38%] -right-[18%] size-[50vmax] rounded-full bg-[radial-gradient(closest-side,rgb(36_88_230/0.26),transparent)] blur-2xl" />
+      <div className="absolute -bottom-[30%] left-[25%] size-[45vmax] rounded-full bg-[radial-gradient(closest-side,rgb(163_189_255/0.08),transparent)] blur-2xl" />
+      <div className="absolute inset-0 opacity-60 [background-image:radial-gradient(1px_1px_at_12%_22%,#fff_50%,transparent),radial-gradient(1px_1px_at_68%_14%,#cfdcff_50%,transparent),radial-gradient(1.5px_1.5px_at_84%_62%,#fff_50%,transparent),radial-gradient(1px_1px_at_32%_78%,#a3bdff_50%,transparent),radial-gradient(1px_1px_at_52%_44%,#fff_50%,transparent),radial-gradient(1px_1px_at_92%_88%,#cfdcff_50%,transparent),radial-gradient(1px_1px_at_6%_64%,#fff_50%,transparent)] [background-size:640px_640px]" />
       <AnimatePresence initial={false}>
-        <motion.img key={shown} src={shown} alt="" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute inset-0 size-full object-cover" />
+        {shown && (
+          <motion.div key={shown} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0">
+            <img src={shown} alt="" className="size-full object-cover opacity-80" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(4_6_12/0.6),rgb(10_24_64/0.22)_45%,rgb(4_6_12/0.85))]" />
+          </motion.div>
+        )}
       </AnimatePresence>
-      <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_40%,transparent_30%,rgb(7_8_11/0.75)_100%)]" />
-      <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-night/80 to-transparent" />
-      <div className={cx("absolute inset-0", url ? "bg-night/40" : "bg-night/10")} />
     </div>
   );
 }
@@ -111,7 +118,7 @@ export function Shell() {
               {LINKS.map(({ to, label, icon: Icon }) => (
                 <NavLink key={to} to={to} className={({ isActive }) => cx(
                   "flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors sm:min-h-9 sm:flex-none",
-                  isActive ? "bg-white/[0.13] text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.1)]" : "text-soft hover:text-ink")}>
+                  isActive ? "bg-accent/90 text-white shadow-[0_0_20px_-4px_rgb(49_112_255/0.9)]" : "text-soft hover:text-ink")}>
                   <Icon size={17} strokeWidth={1.5} aria-hidden className="sm:hidden" /> {label}
                 </NavLink>
               ))}
@@ -119,7 +126,7 @@ export function Shell() {
             <div className="flex items-center gap-2">
               <ServerStatus />
               <Link to="/upload" aria-label="Upload a photo" title="Upload a photo"
-                className="grid size-10 place-items-center rounded-full bg-accent text-night shadow-[0_0_24px_-4px_rgb(255_122_69/0.7)] hover:bg-[#ff9064]">
+                className="grid size-10 place-items-center rounded-full bg-accent text-white shadow-[0_0_24px_-4px_rgb(49_112_255/0.7)] hover:bg-[#4d85ff]">
                 <Plus size={19} strokeWidth={2} aria-hidden />
               </Link>
             </div>
@@ -159,7 +166,7 @@ export function StageHead({ current, imageId, jobId, name, actions }: { current:
             const state = i === at ? "current" : i < at ? "done" : s.to ? "open" : "locked";
             const mark = (
               <span className={cx("readout grid size-6 shrink-0 place-items-center rounded-full border text-xs",
-                state === "current" ? "border-accent bg-accent text-night" : state === "done" ? "border-clear/50 text-clear" : "border-line text-faint")}>
+                state === "current" ? "border-accent bg-accent text-white shadow-[0_0_14px_rgb(49_112_255/0.7)]" : state === "done" ? "border-clear/50 text-clear" : "border-line text-faint")}>
                 {state === "done" ? <Check size={13} strokeWidth={2} aria-hidden /> : i + 1}
               </span>
             );

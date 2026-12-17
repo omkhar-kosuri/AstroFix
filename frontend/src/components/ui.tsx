@@ -6,9 +6,9 @@ import { Link } from "react-router-dom";
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 const LOOK = {
-  primary: "bg-ink text-night shadow-[inset_0_1px_0_rgb(255_255_255_/_0.5)] hover:bg-white",
-  accent: "bg-accent text-night shadow-[0_0_28px_-6px_rgb(255_122_69/0.75)] hover:bg-[#ff9064]",
-  secondary: "glass text-ink hover:bg-white/[0.1]",
+  primary: "bg-white text-night shadow-[0_8px_24px_-10px_rgb(255_255_255/0.5)] hover:bg-ice",
+  accent: "bg-accent text-white shadow-[0_10px_30px_-8px_rgb(49_112_255/0.85),inset_0_1px_0_rgb(255_255_255/0.25)] hover:bg-[#4d85ff]",
+  secondary: "glass text-ink hover:border-edge hover:bg-raised",
   quiet: "text-soft hover:bg-raised hover:text-ink",
   danger: "bg-alert/15 text-[#ffd2cd] border border-alert/50 hover:bg-alert/25",
 };
@@ -40,6 +40,11 @@ export function FileLink({ href, look = "secondary", children }: { href: string;
   );
 }
 
+/** A small section name with a glowing dot, as used across the site. */
+export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
+  return <p className={cx("eyebrow", className)}><span className="glow-dot" aria-hidden />{children}</p>;
+}
+
 /** A panel of smoked glass. ``to`` adds the corner arrow that opens the full view. */
 export function Card({ className, children, title, aside, to, sub }: { className?: string; children: ReactNode; title?: ReactNode; aside?: ReactNode; to?: string; sub?: ReactNode }) {
   return (
@@ -69,7 +74,7 @@ export function PageHead({ title, children, actions }: { title: string; children
   return (
     <header className="mb-7 flex flex-wrap items-end justify-between gap-5">
       <div className="min-w-0">
-        <h1 className="text-[34px] leading-[1.05] sm:text-[48px]">{title}</h1>
+        <h1 className="text-[36px] leading-[1.05] sm:text-[52px]">{title}</h1>
         {children && <div className="mt-2 max-w-[65ch] text-soft">{children}</div>}
       </div>
       {actions && <div className="flex flex-wrap gap-2.5">{actions}</div>}
@@ -99,7 +104,7 @@ export function Verdict({ verdict }: { verdict: "clear" | "review" | null }) {
 export function Toggle({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)}
-      className={cx("relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-40", on ? "border-accent bg-accent" : "border-edge bg-raised")}>
+      className={cx("relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-40", on ? "border-accent bg-accent shadow-[0_0_14px_-2px_rgb(49_112_255/0.8)]" : "border-edge bg-raised")}>
       <motion.span layout transition={{ duration: 0.15 }} className={cx("absolute top-[3px] size-4 rounded-full", on ? "right-[3px] bg-white" : "left-[3px] bg-soft")} />
     </button>
   );
@@ -124,7 +129,7 @@ export function Segments<T extends string>({ label, value, options, onChange }: 
     <div role="group" aria-label={label} className="glass inline-flex max-w-full flex-wrap rounded-full p-1">
       {options.map((o) => (
         <button key={o.value} type="button" title={o.title} aria-pressed={value === o.value} onClick={() => onChange(o.value)}
-          className={cx("inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors", value === o.value ? "bg-white/[0.13] text-ink" : "text-soft hover:text-ink")}>
+          className={cx("inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors", value === o.value ? "bg-accent text-white shadow-[0_0_16px_-4px_rgb(49_112_255/0.9)]" : "text-soft hover:text-ink")}>
           {o.label}
         </button>
       ))}

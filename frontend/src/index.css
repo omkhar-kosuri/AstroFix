@@ -1,21 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --font-sans: "Outfit Variable", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  /* Glass over the night sky: panels are smoked glass, the photo underneath carries the colour. */
-  --color-night: #07080b;
-  --color-panel: rgb(17 19 24 / 0.62);
-  --color-raised: rgb(255 255 255 / 0.07);
-  --color-line: rgb(255 255 255 / 0.08);
-  --color-edge: rgb(255 255 255 / 0.16);
-  --color-ink: #f3f2ef;
-  --color-soft: #b4b2ad;
-  --color-faint: #85837e;
-  --color-accent: #ff7a45; /* signal orange: selection, the value that matters, the next step */
+  /* Deep space blue: navy glass over a dark sky lit by soft blue glows. */
+  --color-night: #04060c;
+  --color-panel: rgb(12 17 32 / 0.6);
+  --color-raised: rgb(163 189 255 / 0.07);
+  --color-line: rgb(163 189 255 / 0.09);
+  --color-edge: rgb(163 189 255 / 0.18);
+  --color-ink: #f4f6fb;
+  --color-soft: #a9b3c9;
+  --color-faint: #6f7a93;
+  --color-accent: #3170ff; /* electric blue: actions, selection, the value that matters */
+  --color-ice: #a3bdff; /* data and secondary emphasis */
   --color-sodium: #f2c14e; /* amber: anything worth a look */
-  --color-clear: #a6df5b; /* lime: passed checks */
-  --color-alert: #ff5a4f;
+  --color-clear: #22d3b5; /* teal: passed checks, gains */
+  --color-alert: #ff6b6b; /* coral: failures, losses */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -28,30 +29,35 @@
     -webkit-font-smoothing: antialiased;
     background: var(--color-night);
   }
-  h1, h2 { font-stretch: 108%; letter-spacing: -0.02em; text-wrap: balance; }
-  h1 { font-weight: 300; letter-spacing: -0.035em; }
-  h2 { font-weight: 450; }
+  h1, h2 { letter-spacing: -0.02em; text-wrap: balance; }
+  h1 { font-weight: 300; letter-spacing: -0.03em; }
+  h2 { font-weight: 350; }
   h3 { font-weight: 500; }
   p { text-wrap: pretty; }
   a { transition: color 150ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 150ms var(--ease-out); }
   button:not(:disabled), [role="button"], summary, select { cursor: pointer; }
   :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; border-radius: 7px; }
-  ::selection { background: rgb(255 122 69 / 0.35); color: var(--color-ink); }
+  ::selection { background: rgb(49 112 255 / 0.4); color: var(--color-ink); }
 }
 
 @utility glass {
   background: var(--color-panel);
   border: 1px solid var(--color-line);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 20px 50px -20px rgb(0 0 0 / 0.6);
+  box-shadow: inset 0 1px 0 rgb(163 189 255 / 0.08), 0 24px 60px -24px rgb(0 0 0 / 0.75);
   backdrop-filter: blur(22px) saturate(140%);
   -webkit-backdrop-filter: blur(22px) saturate(140%);
 }
 @utility glass-strong {
-  background: rgb(14 15 19 / 0.82);
+  background: rgb(9 13 26 / 0.86);
   border: 1px solid var(--color-line);
   backdrop-filter: blur(28px) saturate(140%);
   -webkit-backdrop-filter: blur(28px) saturate(140%);
 }
+/* Big figures: thin, wide-set numbers, like an instrument dial. */
+@utility figure { font-weight: 250; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+/* A small capital label with a glowing blue dot, used to name each section. */
+@utility eyebrow { display: inline-flex; align-items: center; gap: 0.6rem; font-size: 11px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-soft); }
+@utility glow-dot { width: 6px; height: 6px; border-radius: 9999px; background: var(--color-accent); box-shadow: 0 0 10px 2px rgb(49 112 255 / 0.8); }
 @utility readout { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 @utility wrap { width: 100%; max-width: 86rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.75rem); }
 

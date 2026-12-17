@@ -24,7 +24,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHead title="Overview" actions={
+      <PageHead title="Your night sky, at a glance" actions={
         <>
           <LinkButton to="/upload#samples" look="secondary"><Images size={18} strokeWidth={1.5} aria-hidden /> Try a sample</LinkButton>
           <LinkButton to="/upload" look="accent"><Upload size={18} strokeWidth={1.5} aria-hidden /> Upload a photo</LinkButton>
@@ -35,17 +35,17 @@ export default function Dashboard() {
       {error && <div className="mb-6"><ErrorNote retry={reload}>{error}</ErrorNote></div>}
 
       {stats && (
-        <dl className="glass mb-5 inline-flex max-w-full flex-wrap items-center gap-x-6 gap-y-2 rounded-full px-5 py-2.5 text-sm">
+        <dl className="glass mb-5 grid grid-cols-2 divide-line rounded-[22px] sm:grid-cols-3 lg:grid-cols-5 lg:divide-x">
           {[
             ["Photos", count(stats.images)],
             ["Processed", count(stats.completed)],
-            ["Average time", stats.average_seconds === null ? "–" : `${stats.average_seconds} s`],
+            ["Average time", stats.average_seconds === null ? "–" : `${stats.average_seconds}s`],
             ["Trails removed", count(stats.trails_removed)],
             ["Hot pixels repaired", count(stats.hot_pixels_repaired)],
           ].map(([label, value]) => (
-            <div key={label} className="flex items-baseline gap-2">
-              <dt className="text-faint">{label}</dt>
-              <dd className="readout text-ink">{value}</dd>
+            <div key={label} className="flex flex-col-reverse gap-1.5 px-5 py-4">
+              <dt className="eyebrow text-[10px] text-faint">{label}</dt>
+              <dd className="figure text-[34px] leading-none">{value}</dd>
             </div>
           ))}
         </dl>
@@ -133,7 +133,7 @@ function Stage({ last }: { last?: HistoryItem }) {
     <div className="relative flex min-h-56 flex-col justify-between rounded-[22px] lg:min-h-0">
       {last ? (
         <Link to={`/results/${last.id}`} className="glass mx-auto inline-flex max-w-full items-center gap-2.5 rounded-full py-1.5 pr-4 pl-1.5 text-sm hover:bg-white/[0.1]">
-          <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-night">Latest</span>
+          <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-white">Latest</span>
           <span className="truncate" title={last.image_name}>{last.image_name}</span>
           <span className="shrink-0 text-faint">{ago(last.created_at)}</span>
         </Link>
@@ -156,27 +156,16 @@ function QualityReport({ last, job, byDay, loading }: { last?: HistoryItem; job?
   if (loading) return <Skeleton className="h-[540px]" />;
   const stars = job?.result?.validation.stars;
   const score = stars?.matched_percent ?? null;
-  const ticks = 36;
-  const lit = score === null ? 0 : Math.round((score / 100) * ticks);
   const week = (byDay ?? []).slice(-7).map((d) => ({ day: new Date(d.day).toLocaleDateString(undefined, { weekday: "short" }), runs: d.count }));
   return (
     <Card title="Quality report" sub={last ? `${last.image_name}` : "Process a photo to see its report"} to={last ? `/results/${last.id}` : undefined} className="flex flex-col">
       {last && <p className="readout -mt-2 mb-4 truncate rounded-full bg-white/[0.05] px-3 py-1.5 text-xs text-soft">Run {last.id.slice(0, 8)} · {when(last.created_at)}</p>}
       <div className="rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.06]">
         <div className="flex items-center justify-between text-sm text-soft">
-          <span>Stars kept</span>
+          <span>Star check</span>
           {last && <Verdict verdict={last.verdict} />}
         </div>
-        <p className="mt-2 flex items-baseline gap-1 leading-none">
-          <span className="readout text-[56px] font-light tracking-tight">{score === null ? "–" : Math.floor(score)}</span>
-          {score !== null && <span className="readout text-[32px] font-light text-faint">.{(score % 1).toFixed(1).slice(2)}%</span>}
-        </p>
-        <div aria-hidden className="mt-4 flex h-5 items-end gap-[3px]">
-          {Array.from({ length: ticks }, (_, i) => (
-            <span key={i} className={cx("w-full rounded-full", i % 6 === 0 ? "h-5" : "h-3", i < lit ? "bg-accent" : "bg-white/15")}
-              style={i < lit ? { opacity: 0.45 + (0.55 * i) / ticks } : undefined} />
-          ))}
-        </div>
+        <Dial value={score} />
         <p className="mt-3 text-xs text-faint">
           {stars ? `${count(stars.matched)} of ${count(stars.original)} stars found again after processing; ${stars.new_unexplained} unexplained new.` : "Every run checks that stars were kept, not invented."}
         </p>
@@ -191,9 +180,9 @@ function QualityReport({ last, job, byDay, loading }: { last?: HistoryItem; job?
           <div className="mt-3 h-32">
             <ResponsiveContainer>
               <LineChart data={week} margin={{ top: 8, right: 6, left: 6, bottom: 0 }}>
-                <XAxis dataKey="day" stroke="#85837e" fontSize={11} tickLine={false} axisLine={false} />
-                <Tooltip contentStyle={{ background: "rgba(14,15,19,0.92)", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 12, color: "#f3f2ef", fontSize: 13 }} formatter={(v) => [v, "Runs"]} />
-                <Line dataKey="runs" type="monotone" stroke="#ff7a45" strokeWidth={2} dot={{ r: 3, fill: "#07080b", stroke: "#f2c14e", strokeWidth: 2 }} isAnimationActive={false} />
+                <XAxis dataKey="day" stroke="#6f7a93" fontSize={11} tickLine={false} axisLine={false} />
+                <Tooltip contentStyle={{ background: "rgba(10,14,28,0.94)", border: "1px solid rgba(163,189,255,0.16)", borderRadius: 12, color: "#f4f6fb", fontSize: 13 }} formatter={(v) => [v, "Runs"]} />
+                <Line dataKey="runs" type="monotone" stroke="#3170ff" strokeWidth={2} dot={{ r: 3, fill: "#04060c", stroke: "#a3bdff", strokeWidth: 2 }} isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -205,6 +194,35 @@ function QualityReport({ last, job, byDay, loading }: { last?: HistoryItem; job?
         <span>{last ? ago(last.created_at) : "Never"}</span>
       </div>
     </Card>
+  );
+}
+
+/** A ring of ticks lit in blue up to the score, with the figure in the middle. */
+function Dial({ value }: { value: number | null }) {
+  const n = 60;
+  const lit = value === null ? 0 : Math.round((value / 100) * n);
+  return (
+    <div className="relative mx-auto mt-3 aspect-square w-full max-w-[220px]">
+      <svg viewBox="0 0 200 200" className="size-full" aria-hidden>
+        <defs>
+          <radialGradient id="dial-glow"><stop offset="0%" stopColor="#3170ff" stopOpacity="0.35" /><stop offset="100%" stopColor="#3170ff" stopOpacity="0" /></radialGradient>
+        </defs>
+        <circle cx="100" cy="100" r="70" fill="url(#dial-glow)" />
+        <circle cx="100" cy="100" r="66" fill="none" stroke="rgb(163 189 255 / 0.12)" strokeWidth="1" />
+        {Array.from({ length: n }, (_, i) => {
+          const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+          const long = i % 5 === 0;
+          const r1 = long ? 78 : 81, r2 = 92;
+          const on = i < lit;
+          return <line key={i} x1={100 + r1 * Math.cos(a)} y1={100 + r1 * Math.sin(a)} x2={100 + r2 * Math.cos(a)} y2={100 + r2 * Math.sin(a)}
+            stroke={on ? "#3170ff" : "rgb(163 189 255 / 0.16)"} strokeOpacity={on ? 0.5 + (0.5 * i) / n : 1} strokeWidth={long ? 2.4 : 1.6} strokeLinecap="round" />;
+        })}
+      </svg>
+      <div className="absolute inset-0 grid place-content-center text-center">
+        <p className="figure text-[52px] leading-none">{value === null ? "–" : value.toFixed(1)}<span className="text-[22px] text-ice">{value === null ? "" : "%"}</span></p>
+        <p className="eyebrow mt-2 justify-center">Stars kept</p>
+      </div>
+    </div>
   );
 }
 
@@ -243,7 +261,7 @@ function Timeline({ history, onRefresh }: { history?: HistoryItem[]; onRefresh: 
                   <li key={r.id} className="absolute" style={{ left: `min(${x}%, calc(100% - 15.5rem))`, top: (i % 3) * 42 }}>
                     <Link to={r.status === "done" ? `/results/${r.id}` : `/studio/${r.image_id}?run=${r.id}`} title={`${r.image_name}, ${when(r.created_at)}`}
                       className={cx("flex max-w-[15rem] items-center gap-2 truncate rounded-full border px-3 py-1.5 text-xs transition-colors",
-                        tone === "alert" ? "border-alert/50 bg-[repeating-linear-gradient(135deg,rgb(255_90_79/0.22)_0_6px,rgb(255_90_79/0.1)_6px_12px)] text-[#ffd2cd]"
+                        tone === "alert" ? "border-alert/50 bg-[repeating-linear-gradient(135deg,rgb(255_107_107/0.22)_0_6px,rgb(255_107_107/0.1)_6px_12px)] text-[#ffd2cd]"
                           : tone === "look" ? "border-sodium/40 bg-sodium/[0.12] text-sodium hover:bg-sodium/20"
                           : "border-white/10 bg-white/[0.06] text-soft hover:bg-white/[0.12] hover:text-ink")}>
                       <span className="truncate">{r.image_name}</span>
