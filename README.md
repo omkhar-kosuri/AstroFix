@@ -118,6 +118,8 @@ The trained network is included (`ai_models/weights/denoiser.pt`, about 60 thous
 
 The included model was trained only on simulated skies. [dataset/README.md](dataset/README.md) explains where to put the organisers' photos, with or without clean versions.
 
+For testing there is a simulated benchmark of 15 cases with known correct answers (`python -m dataset.benchmark run`) and a set of real public FITS and camera RAW files (`python -m dataset.real download` then `check`). Both are described in [dataset/README.md](dataset/README.md#test-datasets).
+
 ## 10. Training
 
 ```powershell

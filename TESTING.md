@@ -4,7 +4,7 @@
 .venv\Scripts\python -m pytest
 ```
 
-**Latest result: 100 passed, 0 failed** (17 December 2026, Windows 11). All test pictures are simulated. GitHub runs the same tests, the website build and a Docker build on every push.
+**Latest result: 104 passed, 0 failed** (17 December 2026, Windows 11). All test pictures are simulated. GitHub runs the same tests, the website build and a Docker build on every push.
 
 | File | Covers |
 |---|---|
@@ -14,6 +14,11 @@
 | `test_api.py` | Upload to download, errors, deletion, reports, simultaneous requests |
 | `test_model.py` | Network shapes, missing weights, safeguards, data splits without leakage |
 | `test_security.py` | Visitors only see and delete their own photos, rate limits, proxy addresses, security headers, CORS |
+| `test_benchmark.py` | Benchmark cases are identical on every build, scoring finds trails and improves the picture |
+
+## Benchmark
+
+`python -m dataset.benchmark run` scores the whole pipeline on 15 simulated cases with known answers. The latest table is in [dataset/README.md](dataset/README.md#test-datasets).
 
 ## Checked by hand in the browser
 

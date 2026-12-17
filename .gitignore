@@ -9,3 +9,4 @@ storage/
 dataset/raw/*
 !dataset/raw/.gitkeep
 AstroFix-AI.zip
+dataset/benchmark/
