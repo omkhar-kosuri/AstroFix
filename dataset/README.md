@@ -79,4 +79,17 @@ python -m dataset.real download    # about 97 MB into dataset/benchmark/real/
 python -m dataset.real check       # open, analyse and process each one
 ```
 
-Two telescope FITS images from the Astropy tutorial data, and four camera RAW photos (Canon EOS 6D and 600D CR2, Nikon D750 NEF, Sony A7 III ARW) from [raw.pixls.us](https://raw.pixls.us), which are released under CC0. The sizes are checked after download. There is no clean version of a real photo, so the check only shows that each file opens and processes without errors.
+Two telescope FITS images from the Astropy tutorial data, and four camera RAW photos (Canon EOS 6D and 600D CR2, Nikon D750 NEF, Sony A7 III ARW) from [raw.pixls.us](https://raw.pixls.us), which are released under CC0. Each download is checked against its size and SHA-256. There is no clean version of a real photo, so the check only shows that each file opens and processes without errors.
+
+Results (17 December 2026), processed with automatic settings and the starlet method:
+
+| File | Format | Size | Trails | Hot pixels | Stars kept | Verdict | Seconds |
+|---|---|---|---|---|---|---|---|
+| horsehead.fits | FITS | 891×893 | 0 | 0 | 97.69% | review | 1.1 |
+| m13_blue.fits | FITS | 1392×1040 | 0 | 0 | 100.0% | clear | 1.7 |
+| canon_eos_6d.cr2 | RAW | 5496×3670 | 0 | 2018 | 99.98% | review | 18.4 |
+| canon_eos_600d.cr2 | RAW | 5202×3464 | 0 | 633 | 96.53% | review | 37.1 |
+| nikon_d750.nef | RAW | 6032×4032 | 0 | 4291 | 98.82% | review | 133.4 |
+| sony_a7iii.arw | RAW | 6024×4024 | 0 | 8509 | 99.8% | review | 79.2 |
+
+Every file opened and processed without an error. The RAW photos are daytime test scenes, not night skies; the thousands of "hot pixels" flagged in them are most likely sharp detail, so the hot-pixel count is not meaningful on photos like these.

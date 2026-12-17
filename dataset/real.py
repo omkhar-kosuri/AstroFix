@@ -25,22 +25,22 @@ ASTROPY = "Astropy tutorial data (Digitized Sky Survey and a public telescope fr
 FILES = [
     {"name": "horsehead.fits", "kind": "telescope", "source": ASTROPY, "size": 1650240,
      "url": "http://data.astropy.org/tutorials/FITS-images/HorseHead.fits",
-     "sha256": None},
+     "sha256": "c4bcc0bccbadf1488e4e361c0d8f04255dc344ff401fd4827139b3354eafe863"},
     {"name": "m13_blue.fits", "kind": "telescope", "source": ASTROPY, "size": 2900160,
      "url": "http://data.astropy.org/tutorials/FITS-images/M13_blue_0001.fits",
-     "sha256": None},
+     "sha256": "431d16b0563597f5d669c45e7c5dcce7e25d068191f01e10350108d41916bfa8"},
     {"name": "canon_eos_6d.cr2", "kind": "dslr", "source": PIXLS, "size": 23207438,
      "url": "https://raw.pixls.us/data/Canon/EOS%206D/EOS_6D_RAW.CR2",
-     "sha256": None},
+     "sha256": "360842779d08fe4805b4a2fe4979f06fdc6da982c85c3acb181f25bcf4c9f536"},
     {"name": "canon_eos_600d.cr2", "kind": "dslr", "source": PIXLS, "size": 23715742,
      "url": "https://raw.pixls.us/data/Canon/EOS%20600D/_MG_2587.CR2",
-     "sha256": None},
+     "sha256": "1b0892df5ba5fa418e945f0519d490aeecaaf7e74860a08b5dc47e3e9976a288"},
     {"name": "nikon_d750.nef", "kind": "dslr", "source": PIXLS, "size": 20095707,
      "url": "https://raw.pixls.us/data/Nikon/D750/lossless_compressed_12_bit.NEF",
-     "sha256": None},
+     "sha256": "baae8dfc05a81a4a4034831a49ed99d129e797858ad876d31173a46d33b7d3ea"},
     {"name": "sony_a7iii.arw", "kind": "dslr", "source": PIXLS, "size": 25639680,
      "url": "https://raw.pixls.us/data/Sony/ILCE-7M3/_DSC0009.ARW",
-     "sha256": None},
+     "sha256": "250784580ea527442c09004417bb0eead484f2bf3ee8f9121a776ac65bb50d0f"},
 ]
 
 
