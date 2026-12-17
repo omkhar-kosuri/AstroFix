@@ -18,7 +18,7 @@ rawpy>=0.21
 # AI (the CPU build is enough to run and train the small model)
 torch>=2.3
 # Tests
-pytest>=8.2
+pytest>=9.2.0
 httpx>=0.27
 # Only for scripts/make_presentation.py
 python-pptx>=1.0
