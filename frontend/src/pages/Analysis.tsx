@@ -4,7 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { Histogram, SkyProfile } from "../components/Charts";
 import { HotMarks, TrailMarks } from "../components/Overlays";
-import { StageHead } from "../components/Shell";
+import { StageHead, useBackdrop } from "../components/Shell";
 import { Button, Card, ErrorNote, LinkButton, Loading, Segments, Tag } from "../components/ui";
 import { FIT, Viewer, viewerHeight } from "../components/Viewer";
 import { api, urls } from "../lib/api";
@@ -19,6 +19,7 @@ const WORD: Record<Grade, { text: string; tone: "clear" | "plain" | "look" }> = 
 export default function Analysis() {
   useTitle("Analysis");
   const { imageId = "" } = useParams();
+  useBackdrop(imageId ? urls.photo(imageId, "auto", 2000) : null);
   const go = useNavigate();
   const { data: photo, error: missing } = useLoad(() => api.photo(imageId), [imageId]);
   const { data: r, error, reload } = useLoad(() => api.analyse(imageId), [imageId]);

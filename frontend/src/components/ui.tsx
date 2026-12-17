@@ -1,17 +1,18 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, CircleAlert, LoaderCircle, TriangleAlert, X } from "lucide-react";
+import { ArrowUpRight, Check, CircleAlert, LoaderCircle, TriangleAlert, X } from "lucide-react";
 import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId, useRef } from "react";
 import { Link } from "react-router-dom";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 const LOOK = {
-  primary: "bg-ink text-night shadow-[inset_0_1px_0_rgb(255_255_255_/_0.12)] hover:bg-white",
-  secondary: "border border-edge bg-raised text-ink hover:border-faint/60 hover:bg-[#222633]",
+  primary: "bg-ink text-night shadow-[inset_0_1px_0_rgb(255_255_255_/_0.5)] hover:bg-white",
+  accent: "bg-accent text-night shadow-[0_0_28px_-6px_rgb(255_122_69/0.75)] hover:bg-[#ff9064]",
+  secondary: "glass text-ink hover:bg-white/[0.1]",
   quiet: "text-soft hover:bg-raised hover:text-ink",
-  danger: "bg-[#5a1f28] text-[#ffd9d4] border border-[#93404a] hover:bg-[#6d2631]",
+  danger: "bg-alert/15 text-[#ffd2cd] border border-alert/50 hover:bg-alert/25",
 };
-const SHAPE = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-medium whitespace-nowrap transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45";
+const SHAPE = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-medium whitespace-nowrap transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45";
 type Look = keyof typeof LOOK;
 
 export function Button({ look = "primary", busy, className, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { look?: Look; busy?: boolean }) {
@@ -39,13 +40,24 @@ export function FileLink({ href, look = "secondary", children }: { href: string;
   );
 }
 
-export function Card({ className, children, title, aside }: { className?: string; children: ReactNode; title?: ReactNode; aside?: ReactNode }) {
+/** A panel of smoked glass. ``to`` adds the corner arrow that opens the full view. */
+export function Card({ className, children, title, aside, to, sub }: { className?: string; children: ReactNode; title?: ReactNode; aside?: ReactNode; to?: string; sub?: ReactNode }) {
   return (
-    <section className={cx("min-w-0 rounded-2xl border border-line bg-panel p-5", className)}>
-      {title && (
-        <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base">{title}</h3>
-          {aside}
+    <section className={cx("glass min-w-0 rounded-[22px] p-5", className)}>
+      {(title || to) && (
+        <header className="mb-4 flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0">
+            {title && <h3 className="text-[17px] leading-snug">{title}</h3>}
+            {sub && <p className="mt-0.5 text-[13px] text-faint">{sub}</p>}
+          </div>
+          <div className="flex items-center gap-2">
+            {aside}
+            {to && (
+              <Link to={to} aria-label="Open" className="grid size-8 place-items-center rounded-full text-soft hover:bg-raised hover:text-ink">
+                <ArrowUpRight size={18} strokeWidth={1.5} aria-hidden />
+              </Link>
+            )}
+          </div>
         </header>
       )}
       {children}
@@ -55,9 +67,9 @@ export function Card({ className, children, title, aside }: { className?: string
 
 export function PageHead({ title, children, actions }: { title: string; children?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-5 border-b border-line pb-6">
+    <header className="mb-7 flex flex-wrap items-end justify-between gap-5">
       <div className="min-w-0">
-        <h1 className="text-[28px] leading-tight sm:text-[32px]">{title}</h1>
+        <h1 className="text-[34px] leading-[1.05] sm:text-[48px]">{title}</h1>
         {children && <div className="mt-2 max-w-[65ch] text-soft">{children}</div>}
       </div>
       {actions && <div className="flex flex-wrap gap-2.5">{actions}</div>}
@@ -66,13 +78,13 @@ export function PageHead({ title, children, actions }: { title: string; children
 }
 
 const TONE = {
-  clear: "text-clear border-clear/40 bg-clear/10",
-  look: "text-sodium border-sodium/40 bg-sodium/10",
-  alert: "text-alert border-alert/40 bg-alert/10",
+  clear: "text-clear border-clear/30 bg-clear/[0.12]",
+  look: "text-sodium border-sodium/30 bg-sodium/[0.12]",
+  alert: "text-alert border-alert/35 bg-alert/[0.14]",
   plain: "text-soft border-line bg-raised",
 };
 export function Tag({ tone = "plain", children }: { tone?: keyof typeof TONE; children: ReactNode }) {
-  return <span className={cx("inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[13px] font-medium whitespace-nowrap", TONE[tone])}>{children}</span>;
+  return <span className={cx("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[13px] font-medium whitespace-nowrap", TONE[tone])}>{children}</span>;
 }
 
 export function Verdict({ verdict }: { verdict: "clear" | "review" | null }) {
@@ -109,10 +121,10 @@ export function Slider({ label, value, onChange, disabled }: { label: string; va
 
 export function Segments<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: ReactNode; title?: string }[]; onChange: (v: T) => void }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex max-w-full flex-wrap rounded-lg border border-line bg-night p-1">
+    <div role="group" aria-label={label} className="glass inline-flex max-w-full flex-wrap rounded-full p-1">
       {options.map((o) => (
         <button key={o.value} type="button" title={o.title} aria-pressed={value === o.value} onClick={() => onChange(o.value)}
-          className={cx("inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors", value === o.value ? "bg-raised text-ink" : "text-soft hover:text-ink")}>
+          className={cx("inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors", value === o.value ? "bg-white/[0.13] text-ink" : "text-soft hover:text-ink")}>
           {o.label}
         </button>
       ))}
@@ -129,12 +141,12 @@ export function Loading({ label = "Loading" }: { label?: string }) {
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cx("animate-pulse rounded-xl bg-raised/70", className)} />;
+  return <div aria-hidden className={cx("animate-pulse rounded-[22px] bg-white/[0.06]", className)} />;
 }
 
 export function EmptyState({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-edge px-6 py-14 text-center">
+    <div className="rounded-[22px] border border-dashed border-edge bg-night/30 px-6 py-14 text-center backdrop-blur-md">
       <h2 className="text-xl">{title}</h2>
       <p className="mx-auto mt-2 mb-5 max-w-[48ch] text-soft">{children}</p>
       {action}
@@ -144,7 +156,7 @@ export function EmptyState({ title, children, action }: { title: string; childre
 
 export function ErrorNote({ children, retry }: { children: ReactNode; retry?: () => void }) {
   return (
-    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-alert/40 bg-alert/10 px-4 py-3 text-[15px]">
+    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl border border-alert/40 bg-alert/15 px-4 py-3 text-[15px] backdrop-blur-xl">
       <CircleAlert size={19} className="shrink-0 text-alert" aria-hidden />
       <span className="min-w-0 flex-1 basis-56 [overflow-wrap:anywhere]">{children}</span>
       {retry && <Button look="secondary" onClick={retry}>Try again</Button>}
@@ -162,7 +174,7 @@ export function Confirm({ open, title, children, action, onConfirm, onClose, bus
     else ref.current?.close();
   }, [open]);
   return (
-    <dialog ref={ref} onClose={onClose} className="m-auto w-[min(92vw,26rem)] rounded-xl border border-edge bg-panel p-6 text-ink backdrop:bg-night/80">
+    <dialog ref={ref} onClose={onClose} className="glass-strong m-auto w-[min(92vw,26rem)] rounded-[22px] p-6 text-ink backdrop:bg-night/70 backdrop:backdrop-blur-sm">
       <h2 className="text-xl">{title}</h2>
       <p className="mt-2 mb-6 text-soft">{children}</p>
       <div className="flex justify-end gap-2.5">
@@ -178,7 +190,7 @@ export function Notice({ show, children, onClose }: { show: boolean; children: R
     <AnimatePresence>
       {show && (
         <motion.div role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-          className="mb-4 flex items-start gap-3 rounded-lg border border-line bg-raised px-4 py-3 text-[15px]">
+          className="glass mb-4 flex items-start gap-3 rounded-2xl px-4 py-3 text-[15px]">
           <div className="min-w-0 flex-1">{children}</div>
           <button type="button" aria-label="Dismiss" onClick={onClose} className="p-1 text-soft hover:text-ink"><X size={17} /></button>
         </motion.div>

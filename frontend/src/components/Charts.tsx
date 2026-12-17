@@ -1,10 +1,10 @@
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, LabelList, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-const CHANNEL: Record<string, string> = { red: "#e0614f", green: "#3f9d6b", blue: "#4f86e8", mono: "#a3a9b8" };
-const AXIS = { stroke: "#7a8296", fontSize: 12, tickLine: false } as const;
+const CHANNEL: Record<string, string> = { red: "#e0614f", green: "#3f9d6b", blue: "#4f86e8", mono: "#b4b2ad" };
+const AXIS = { stroke: "#85837e", fontSize: 12, tickLine: false } as const;
 const TIP = {
-  contentStyle: { background: "#1a1e28", border: "1px solid #313646", borderRadius: 8, color: "#eef0f5", fontSize: 13 },
-  labelStyle: { color: "#a3a9b8" },
+  contentStyle: { background: "rgba(14,15,19,0.92)", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 12, color: "#f3f2ef", fontSize: 13 },
+  labelStyle: { color: "#b4b2ad" },
   itemStyle: { color: "#eef0f5" },
 };
 const name = (c: string) => c[0].toUpperCase() + c.slice(1);
@@ -17,11 +17,11 @@ export function Histogram({ data, channels }: { data: Record<string, number>[]; 
       <div className="h-60">
         <ResponsiveContainer>
           <AreaChart data={rows} margin={{ top: 6, right: 8, left: 0, bottom: 4 }}>
-            <CartesianGrid stroke="#222632" vertical={false} />
+            <CartesianGrid stroke="rgba(255,255,255,0.07)" vertical={false} />
             <XAxis dataKey="level" type="number" domain={["dataMin", "dataMax"]} tickFormatter={(v) => `${+(v * 100).toFixed(1)}%`} {...AXIS} />
             <YAxis scale="log" domain={[1, "auto"]} tickFormatter={(v) => Intl.NumberFormat("en", { notation: "compact" }).format(v)} width={44} {...AXIS} axisLine={false} />
             <Tooltip {...TIP} labelFormatter={(v) => `Brightness ${(Number(v) * 100).toFixed(1)}%`} formatter={(v, n) => [Number(v).toLocaleString("en"), name(String(n))]} />
-            {channels.length > 1 && <Legend formatter={(v) => <span style={{ color: "#a3a9b8" }}>{name(v)}</span>} iconType="plainline" />}
+            {channels.length > 1 && <Legend formatter={(v) => <span style={{ color: "#b4b2ad" }}>{name(v)}</span>} iconType="plainline" />}
             {channels.map((c) => <Area key={c} dataKey={c} type="monotone" stroke={CHANNEL[c]} strokeWidth={2} fill={CHANNEL[c]} fillOpacity={channels.length > 1 ? 0 : 0.1} isAnimationActive={false} />)}
           </AreaChart>
         </ResponsiveContainer>
@@ -41,13 +41,13 @@ export function SkyProfile({ horizontal, vertical }: { horizontal: number[]; ver
       <div className="h-60">
         <ResponsiveContainer>
           <LineChart data={rows} margin={{ top: 6, right: 8, left: 0, bottom: 4 }}>
-            <CartesianGrid stroke="#222632" vertical={false} />
+            <CartesianGrid stroke="rgba(255,255,255,0.07)" vertical={false} />
             <XAxis dataKey="place" type="number" domain={[0, 100]} tickFormatter={(v) => `${v}%`} {...AXIS} />
             <YAxis domain={[0, "auto"]} tickFormatter={(v) => `${+Number(v).toFixed(1)}%`} width={48} {...AXIS} axisLine={false} />
             <Tooltip {...TIP} labelFormatter={(v) => `${Number(v).toFixed(0)}% across`} formatter={(v, k) => [`${Number(v).toFixed(2)}%`, label[String(k)]]} />
-            <Legend formatter={(v) => <span style={{ color: "#a3a9b8" }}>{label[v]}</span>} iconType="plainline" />
-            <Line dataKey="h" stroke="#5aa2ff" strokeWidth={2} dot={false} isAnimationActive={false} />
-            <Line dataKey="v" stroke="#7a8296" strokeWidth={2} dot={false} isAnimationActive={false} />
+            <Legend formatter={(v) => <span style={{ color: "#b4b2ad" }}>{label[v]}</span>} iconType="plainline" />
+            <Line dataKey="h" stroke="#ff7a45" strokeWidth={2} dot={false} isAnimationActive={false} />
+            <Line dataKey="v" stroke="#85837e" strokeWidth={2} dot={false} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -62,10 +62,10 @@ export function Bars({ data, unit }: { data: { name: string; value: number }[]; 
       <ResponsiveContainer>
         <BarChart data={data} layout="vertical" margin={{ left: 0, right: 40, top: 0, bottom: 0 }} barCategoryGap={8}>
           <XAxis type="number" hide domain={[0, "dataMax"]} />
-          <YAxis type="category" dataKey="name" width={126} tick={{ fill: "#a3a9b8", fontSize: 14 }} axisLine={false} tickLine={false} />
-          <Tooltip {...TIP} cursor={{ fill: "#1a1e28" }} formatter={(v) => [`${v} ${unit}`, ""]} separator="" />
-          <Bar dataKey="value" fill="#4a5162" radius={[0, 4, 4, 0]} barSize={14} isAnimationActive={false}>
-            <LabelList dataKey="value" position="right" fill="#eef0f5" fontSize={13} />
+          <YAxis type="category" dataKey="name" width={126} tick={{ fill: "#b4b2ad", fontSize: 14 }} axisLine={false} tickLine={false} />
+          <Tooltip {...TIP} cursor={{ fill: "rgba(255,255,255,0.05)" }} formatter={(v) => [`${v} ${unit}`, ""]} separator="" />
+          <Bar dataKey="value" fill="#ff7a45" radius={[0, 4, 4, 0]} barSize={14} isAnimationActive={false}>
+            <LabelList dataKey="value" position="right" fill="#f3f2ef" fontSize={13} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>

@@ -4,7 +4,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 
 import { Frames } from "../components/Frames";
 import { TrailMarks } from "../components/Overlays";
-import { StageHead } from "../components/Shell";
+import { StageHead, useBackdrop } from "../components/Shell";
 import { Button, Card, ErrorNote, LinkButton, Loading, Segments, Slider, Tag, Toggle, Verdict } from "../components/ui";
 import { FIT, Viewer, viewerHeight } from "../components/Viewer";
 import { api, urls } from "../lib/api";
@@ -29,6 +29,7 @@ function fromAdvice(r: AnalysisReport, models: Model[]): Settings {
 export default function Studio() {
   useTitle("Studio");
   const { imageId = "" } = useParams();
+  useBackdrop(imageId ? urls.photo(imageId, "auto", 2000) : null);
   const [params, setParams] = useSearchParams();
   const runId = params.get("run") ?? undefined;
   const { data: photo, error: missing, reload: reloadPhoto } = useLoad(() => api.photo(imageId), [imageId]);

@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import { ReviewMarks } from "../components/Overlays";
-import { StageHead } from "../components/Shell";
+import { StageHead, useBackdrop } from "../components/Shell";
 import { Button, Card, ErrorNote, LinkButton, Loading, Segments } from "../components/ui";
 import { FIT, Viewer, viewerHeight } from "../components/Viewer";
 import { api, urls } from "../lib/api";
@@ -22,6 +22,7 @@ const ABOUT: Record<Mode, string> = {
 export default function Compare() {
   useTitle("Compare");
   const { jobId = "" } = useParams();
+  useBackdrop(jobId ? urls.result(jobId, "result", "auto", 2000) : null);
   const { job, error, setJob } = useJob(jobId);
   const [view, setView] = useState(FIT);
   const [mode, setMode] = useState<Mode>("slider");

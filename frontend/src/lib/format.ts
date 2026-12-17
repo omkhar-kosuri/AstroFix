@@ -26,3 +26,10 @@ export const count = (v: number) => v.toLocaleString("en");
 export const bytes = (v: number) => (v > 1e6 ? `${(v / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(v / 1e3))} KB`);
 export const when = (iso: string) => new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 export const decibels = (v: number | null) => (v === null ? "Identical" : `${v.toFixed(1)} dB`);
+export function ago(iso: string) {
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return "just now";
+  const [n, u] = s < 3600 ? [s / 60, "minute"] : s < 86400 ? [s / 3600, "hour"] : [s / 86400, "day"];
+  const v = Math.floor(n);
+  return `${v} ${u}${v === 1 ? "" : "s"} ago`;
+}

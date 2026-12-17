@@ -3,7 +3,7 @@ import { ArrowRight, Camera, Smartphone, Telescope } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-import { Logo } from "../components/Shell";
+import { Backdrop, Logo } from "../components/Shell";
 import { LinkButton, Segments } from "../components/ui";
 import { FIT, Viewer } from "../components/Viewer";
 import { useLoad, useTitle } from "../lib/hooks";
@@ -50,15 +50,16 @@ export default function Landing() {
   const d = DEMOS[demo];
 
   return (
-    <div className="relative overflow-x-clip">
+    <div className="relative isolate overflow-x-clip">
+      <Backdrop url={null} />
       <div className="relative">
         <header className="wrap flex h-20 items-center justify-between gap-4">
           <Logo />
-          <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
-            <a href="#how" className="hidden rounded-lg px-3 py-2 font-medium text-soft hover:text-ink md:block">How it works</a>
-            <a href="#accuracy" className="hidden rounded-lg px-3 py-2 font-medium text-soft hover:text-ink md:block">Accuracy</a>
-            <Link to="/history" className="hidden rounded-lg px-3 py-2 font-medium text-soft hover:text-ink sm:block">History</Link>
-            <LinkButton to="/dashboard" look="secondary">Open app</LinkButton>
+          <nav aria-label="Main" className="glass flex items-center gap-1 rounded-full p-1.5 sm:gap-1">
+            <a href="#how" className="hidden rounded-full px-3.5 py-1.5 text-[14px] font-medium text-soft hover:text-ink md:block">How it works</a>
+            <a href="#accuracy" className="hidden rounded-full px-3.5 py-1.5 text-[14px] font-medium text-soft hover:text-ink md:block">Accuracy</a>
+            <Link to="/history" className="hidden rounded-full px-3.5 py-1.5 text-[14px] font-medium text-soft hover:text-ink sm:block">History</Link>
+            <LinkButton to="/dashboard" look="accent" className="min-h-9 px-4">Open app</LinkButton>
           </nav>
         </header>
 
@@ -102,7 +103,7 @@ export default function Landing() {
               <h2 className="text-3xl md:text-4xl">From upload to finished photo</h2>
               <ol className="mt-10 grid gap-x-8 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
                 {FLOW.map(([t, b], i) => (
-                  <li key={t} className="relative rounded-2xl border border-line bg-night p-5">
+                  <li key={t} className="glass relative rounded-[22px] p-5">
                     <span className="readout text-sm text-faint">{String(i + 1).padStart(2, "0")}</span>
                     <h3 className="mt-2 text-xl">{t}</h3>
                     <p className="mt-1.5 text-soft">{b}</p>

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 
 import { ReviewMarks } from "../components/Overlays";
-import { StageHead } from "../components/Shell";
+import { StageHead, useBackdrop } from "../components/Shell";
 import { Card, ErrorNote, FileLink, LinkButton, Loading, Segments, Tag, Verdict } from "../components/ui";
 import { FIT, Viewer, viewerHeight } from "../components/Viewer";
 import { urls } from "../lib/api";
@@ -20,6 +20,7 @@ const HINT: Record<keyof typeof FORMATS, string> = {
 export default function Results() {
   useTitle("Results");
   const { jobId = "" } = useParams();
+  useBackdrop(jobId ? urls.result(jobId, "result", "auto", 2000) : null);
   const { job, error } = useJob(jobId);
   const [view, setView] = useState(FIT);
   const [format, setFormat] = useState<keyof typeof FORMATS>("png");

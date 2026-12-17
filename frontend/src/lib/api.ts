@@ -64,6 +64,7 @@ function send<T>(path: string, form: FormData, onProgress?: (fraction: number) =
 }
 
 export const api = {
+  health: () => request<{ status: string }>("/health"),
   formats: () => request<Formats>("/formats"),
   models: () => request<Model[]>("/models"),
   stats: () => request<Stats>("/stats"),
