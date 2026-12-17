@@ -27,10 +27,14 @@ $tunnelLog = Join-Path $logs "tunnel.log"
 Remove-Item $tunnelLog -ErrorAction SilentlyContinue
 
 $env:ASTROFIX_ALLOWED_ORIGINS = "$Site,http://localhost:5173,http://127.0.0.1:5173"
+# Every request arrives from the tunnel, so count visitors by the address Cloudflare reports.
+# Safe because the backend only listens on this PC (127.0.0.1), where only the tunnel reaches it.
+$env:ASTROFIX_TRUSTED_PROXY_HEADER = "cf-connecting-ip"
+$env:ASTROFIX_API_DOCS = "false"  # no interactive API pages on the public address
 $api = $null; $tunnel = $null
 try {
     Write-Host "Starting the backend on port $Port..."
-    $api = Start-Process $python -ArgumentList "-m", "uvicorn", "backend.app.main:app", "--host", "127.0.0.1", "--port", $Port `
+    $api = Start-Process $python -ArgumentList "-m", "uvicorn", "backend.app.main:app", "--host", "127.0.0.1", "--port", $Port, "--no-server-header" `
         -WorkingDirectory $root -NoNewWindow -PassThru `
         -RedirectStandardOutput (Join-Path $logs "api.out.log") -RedirectStandardError (Join-Path $logs "api.err.log")
     $ok = $false

@@ -2,7 +2,9 @@
 
 Base address: `http://localhost:8000/api`. Try every call at `http://localhost:8000/docs`.
 
-Errors always look like `{"detail": "A sentence a person can read."}`. Common codes: 404 not found, 409 not ready, 413 too large, 422 not valid.
+Errors always look like `{"detail": "A sentence a person can read."}`. Common codes: 403 not yours, 404 not found, 409 not ready, 413 too large, 422 not valid, 429 too many requests (see `Retry-After`).
+
+**Visitor key.** Send `X-AstroFix-Client: <32 lowercase hex characters>` with every call. The website makes one up per browser. Lists (`/images`, `/history`, `/stats`) only include photos uploaded with your key and are empty without one, and only that key can delete them. Anything else works with just the id. See [SECURITY.md](SECURITY.md).
 
 ## System
 

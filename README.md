@@ -1,17 +1,22 @@
----
-title: AstroFix AI
-emoji: 🔭
-colorFrom: indigo
-colorTo: blue
-sdk: docker
-app_port: 8000
----
+<div align="center">
 
 # AstroFix AI
 
 **Clean the noise. Preserve the universe.**
 
+Cleans and calibrates night-sky photos, then checks star by star that nothing was invented.
+
+[![CI](https://github.com/omkhar-kosuri/AstroFix/actions/workflows/ci.yml/badge.svg)](https://github.com/omkhar-kosuri/AstroFix/actions/workflows/ci.yml)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab)
+![React 19](https://img.shields.io/badge/react-19-61dafb)
+![FastAPI](https://img.shields.io/badge/api-FastAPI-009688)
+![PyTorch](https://img.shields.io/badge/ai-PyTorch-ee4c2c)
+
+[Live demo](https://astrofix-ai.vercel.app) · [API](API_DOCUMENTATION.md) · [Architecture](ARCHITECTURE.md) · [Model](MODEL_DOCUMENTATION.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+
 Team data docs, Cosmothon 2026, problem statement 3.
+
+</div>
 
 AstroFix AI cleans and calibrates night-sky photos from phones, DSLRs and small telescopes. After every run it compares the result with the original, source by source, and reports anything that appeared or went missing.
 
@@ -144,15 +149,26 @@ What is covered, and the results, are in [TESTING.md](TESTING.md).
 
 The Docker image also contains the website, so one container can serve both.
 
-These files have not been tried on Render, Vercel or Docker yet.
+The Vercel website is live at https://astrofix-ai.vercel.app. The Render and Docker files have not been tried on those services yet.
 
-**Before making it public:** the app has no accounts. Anyone who can open it can see and delete every photo in it.
+**Before making it public:** the app has no accounts. Each browser only sees and deletes its own photos, but anyone with a photo's link can open it. Read [SECURITY.md](SECURITY.md) for what is protected and how.
+
+**Hugging Face Spaces:** the `Dockerfile` works there too. A Space needs this block at the very top of its own `README.md`: `title: AstroFix AI`, `sdk: docker` and `app_port: 8000`, between two `---` lines.
 
 **Free temporary address:** install Cloudflare's tool with `winget install --id Cloudflare.cloudflared`, then double-click `share.bat`. It shares the copy running on your laptop at a random `trycloudflare.com` address, optionally only with the email addresses you enter. The address changes each time and works only while the laptop is on.
 
 **Vercel website + backend on this PC (free):** run `powershell -ExecutionPolicy Bypass -File scripts\start-public.ps1`. It starts the backend, opens a `trycloudflare.com` tunnel to it, and redeploys the Vercel website (`vercel` CLI, logged in and linked in `frontend/`) with `VITE_API_URL` set to the tunnel, so https://astrofix-ai.vercel.app works while the window stays open. Run it again after a restart: the tunnel address changes each time. Logs go to `storage/logs/`.
 
-## 14. Known limitations
+## 14. Security and privacy
+
+- Each browser gets a random, anonymous visitor key, so visitors only see and delete their own photos.
+- Rate limits per visitor protect the processing queue: 30 uploads or runs a minute by default.
+- Strict security headers on the website and the API, including a Content Security Policy.
+- No analytics, advertising or third-party scripts.
+
+The details, the settings and the known limits are in [SECURITY.md](SECURITY.md).
+
+## 15. Known limitations
 
 - A 12-megapixel photo takes about 30 seconds on a laptop processor with the network, or 20 with the starlet method. Larger photos take longer and need more memory.
 - The network was trained on simulated skies. On simulated tests it clearly beats the classical methods; on a real Hubble photo with added noise it only matches them.
@@ -164,6 +180,6 @@ These files have not been tried on Render, Vercel or Docker yet.
 - HEIC photos must be exported as JPEG first.
 - There is no separate tool for lens sharpness or star shape.
 
-## 15. Credits
+## 16. Credits
 
 Hubble Extreme Deep Field image: NASA, ESA. The copy used here ships with scikit-image. Other samples are simulated by this project and labelled that way in the app.

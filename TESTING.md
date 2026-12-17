@@ -4,7 +4,7 @@
 .venv\Scripts\python -m pytest
 ```
 
-**Latest result: 91 passed, 0 failed** (12 December 2026, Windows 11, Python 3.13). All test pictures are simulated.
+**Latest result: 100 passed, 0 failed** (17 December 2026, Windows 11). All test pictures are simulated. GitHub runs the same tests, the website build and a Docker build on every push.
 
 | File | Covers |
 |---|---|
@@ -13,6 +13,7 @@
 | `test_calibration.py` | Formulas, frames that do not match, missing frames, alignment, stacking |
 | `test_api.py` | Upload to download, errors, deletion, reports, simultaneous requests |
 | `test_model.py` | Network shapes, missing weights, safeguards, data splits without leakage |
+| `test_security.py` | Visitors only see and delete their own photos, rate limits, proxy addresses, security headers, CORS |
 
 ## Checked by hand in the browser
 

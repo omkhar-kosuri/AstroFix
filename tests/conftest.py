@@ -44,6 +44,9 @@ def tiff_bytes(a: np.ndarray) -> bytes:
     return buf.getvalue()
 
 
+VISITOR = "a" * 32
+
+
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     """The real application with its own empty storage folder and database."""
@@ -57,7 +60,8 @@ def client(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
 
     from backend.app.main import create_app
-    with TestClient(create_app()) as c:
+    # Like a browser, the client sends its visitor key, so it sees and may delete its own photos.
+    with TestClient(create_app(), headers={"X-AstroFix-Client": VISITOR}) as c:
         yield c
     get_settings.cache_clear()
 

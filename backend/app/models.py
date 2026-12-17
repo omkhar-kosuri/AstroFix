@@ -33,6 +33,7 @@ class UploadedImage(Base):
     name: Mapped[str] = mapped_column(String(160))
     camera_type: Mapped[str] = mapped_column(String(16))
     sample: Mapped[str | None] = mapped_column(String(32))  # set for built-in samples
+    owner: Mapped[str | None] = mapped_column(String(32), index=True)  # the uploading browser's visitor key
     file: Mapped[str] = mapped_column(String(200))
     reference_file: Mapped[str | None] = mapped_column(String(200))
     size_bytes: Mapped[int] = mapped_column(Integer)

@@ -17,6 +17,7 @@ from .config import get_settings
 from .database import SessionLocal, init_db
 from .models import CalibrationFrame, ProcessingJob, UploadedImage
 from .routes import history, images, jobs, system
+from .security import CLIENT_HEADER, RateLimiter, add_headers, bucket, client_address, too_many
 from .services import processing, storage
 from .services.catalog import sync_models
 
@@ -42,23 +43,30 @@ async def lifespan(_: FastAPI):
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    docs = settings.api_docs
     app = FastAPI(title="AstroFix AI", version="1.0.0", lifespan=lifespan,
+                  docs_url="/docs" if docs else None, redoc_url="/redoc" if docs else None,
+                  openapi_url="/openapi.json" if docs else None,
                   description="Cleans and calibrates night-sky photos, then checks that nothing was invented.")
+    limiter = RateLimiter()
 
     @app.middleware("http")
     async def secure(request: Request, call_next):
         length = request.headers.get("content-length", "")
         files = settings.max_frames_per_kind if request.url.path.endswith("/frames") else 1
         if length.isdigit() and int(length) > (settings.max_upload_mb * files + 2) * 1024 * 1024:
-            return JSONResponse({"detail": f"The upload is too large. The limit is {settings.max_upload_mb} MB per file."}, 413)
-        response = await call_next(request)
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Referrer-Policy"] = "same-origin"
+            response = JSONResponse({"detail": f"The upload is too large. The limit is {settings.max_upload_mb} MB per file."}, 413)
+        elif (b := bucket(request, settings)) and (wait := limiter.check((client_address(request, settings), b[0]), b[1])):
+            response = too_many(wait)
+        else:
+            response = await call_next(request)
+        add_headers(request, response)
         return response
 
     # Added last so it wraps everything, including early refusals.
     app.add_middleware(CORSMiddleware, allow_origins=settings.origins, allow_methods=["GET", "POST", "DELETE"],
-                       allow_headers=["Content-Type"], expose_headers=["Content-Disposition"])
+                       allow_headers=["Content-Type", CLIENT_HEADER], expose_headers=["Content-Disposition", "Retry-After"],
+                       max_age=600)
 
     @app.exception_handler(ImageError)
     async def image_error(_: Request, e: ImageError):

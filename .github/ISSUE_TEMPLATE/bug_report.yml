@@ -1,0 +1,46 @@
+name: Bug report
+description: Something in AstroFix AI does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not report security problems here. Follow [SECURITY.md](../../SECURITY.md) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Upload a FITS file from ...
+        2. Press Auto Enhance
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options: [Website, Backend API, Processing result, Installation, Other]
+    validations:
+      required: true
+  - type: input
+    id: photo
+    attributes:
+      label: Photo details
+      description: Camera, file format and size, if it is about a photo. Do not attach private photos.
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, browser, Python and Node versions, or the address you used.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error messages or logs
+      render: text

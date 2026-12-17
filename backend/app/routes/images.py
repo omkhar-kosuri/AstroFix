@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, Response
 from sqlalchemy import select
@@ -15,6 +15,7 @@ from ..config import get_settings
 from ..models import CalibrationFrame, UploadedImage
 from ..schemas import (BackgroundRequest, CalibrationRequest, CameraType, FrameKind, FrameOut, FrameUpload, ImageOut,
                        JobOut, NoiseRequest, ProcessRequest, TrailRequest)
+from ..security import require_owner, visitor
 from ..services import images, processing, storage
 from .common import DB, Id, ImageRow, image_out, job_out
 
@@ -24,21 +25,32 @@ PHOTOS, FIXES = ["Photos"], ["Corrections"]
 
 
 @router.post("", response_model=ImageOut, status_code=201, tags=PHOTOS, summary="Upload a photo")
-async def upload(db: DB, file: Annotated[UploadFile, File()], camera_type: Annotated[CameraType, Form()] = "dslr"):
+async def upload(request: Request, db: DB, file: Annotated[UploadFile, File()], camera_type: Annotated[CameraType, Form()] = "dslr"):
     path, size = await storage.save_upload(file, "uploads")
-    return image_out(await run_in_threadpool(images.register, db, path, size, file.filename, camera_type))
+    row = await run_in_threadpool(images.register, db, path, size, file.filename, camera_type)
+    return image_out(_own(db, row, request))
+
+
+def _own(db, row: UploadedImage, request: Request) -> UploadedImage:
+    row.owner = visitor(request)
+    db.commit()
+    return row
 
 
 @router.get("", response_model=list[ImageOut], tags=PHOTOS, summary="List uploaded photos")
-def list_images(db: DB, limit: Annotated[int, Query(ge=1, le=100)] = 20):
-    return [image_out(r) for r in db.scalars(select(UploadedImage).order_by(UploadedImage.created_at.desc()).limit(limit))]
+def list_images(request: Request, db: DB, limit: Annotated[int, Query(ge=1, le=100)] = 20):
+    """Only the caller's own photos. Without a visitor key the list is empty."""
+    if (me := visitor(request)) is None:
+        return []
+    rows = db.scalars(select(UploadedImage).where(UploadedImage.owner == me).order_by(UploadedImage.created_at.desc()).limit(limit))
+    return [image_out(r) for r in rows]
 
 
 @router.post("/samples/{name}", response_model=ImageOut, status_code=201, tags=PHOTOS, summary="Load a built-in sample")
-def load_sample(name: str, db: DB):
+def load_sample(name: str, request: Request, db: DB):
     if name not in SAMPLES:
         raise HTTPException(404, "There is no sample with that name.")
-    return image_out(images.create_sample(db, name))
+    return image_out(_own(db, images.create_sample(db, name), request))
 
 
 @router.get("/{image_id}", response_model=ImageOut, tags=PHOTOS)
@@ -47,7 +59,8 @@ def get_image(image: ImageRow):
 
 
 @router.delete("/{image_id}", status_code=204, tags=PHOTOS, summary="Delete a photo, its frames and all its results")
-def delete_image(image: ImageRow, db: DB):
+def delete_image(image: ImageRow, request: Request, db: DB):
+    require_owner(image.owner, request)
     if any(j.status in ("queued", "running") for j in image.jobs):
         raise HTTPException(409, "This photo is being processed. Wait for it to finish, then delete it.")
     images.delete_image(db, image)
@@ -82,7 +95,8 @@ async def add_frames(image: ImageRow, db: DB, kind: Annotated[FrameKind, Form()]
 
 
 @router.delete("/{image_id}/frames/{frame_id}", status_code=204, tags=PHOTOS)
-def delete_frame(image: ImageRow, frame_id: Id, db: DB):
+def delete_frame(image: ImageRow, frame_id: Id, request: Request, db: DB):
+    require_owner(image.owner, request)
     row = db.get(CalibrationFrame, frame_id)
     if row is None or row.image_id != image.id:
         raise HTTPException(404, "This frame no longer exists.")

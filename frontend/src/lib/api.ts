@@ -4,10 +4,28 @@ const BASE = `${(import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "")}/api`;
 
 export class ApiError extends Error {}
 
+/**
+ * An anonymous, random key for this browser. The server lists and deletes only the photos uploaded with it,
+ * so visitors never see each other's work. It identifies nobody and is never sent anywhere else.
+ */
+const VISITOR = (() => {
+  const made = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+  try {
+    const kept = localStorage.getItem("astrofix-visitor");
+    if (kept && /^[0-9a-f]{32}$/.test(kept)) return kept;
+    const key = made();
+    localStorage.setItem("astrofix-visitor", key);
+    return key;
+  } catch {
+    return made(); // storage blocked: private for this visit only
+  }
+})();
+const IDENTITY = { "X-AstroFix-Client": VISITOR };
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(BASE + path, init);
+    res = await fetch(BASE + path, { ...init, headers: { ...IDENTITY, ...init?.headers } });
   } catch {
     throw new ApiError("The processing server is not responding. Check that the backend is running, then try again.");
   }
@@ -28,6 +46,7 @@ function send<T>(path: string, form: FormData, onProgress?: (fraction: number) =
   return new Promise((resolve, reject) => {
     const x = new XMLHttpRequest();
     x.open("POST", BASE + path);
+    x.setRequestHeader("X-AstroFix-Client", VISITOR);
     x.upload.onprogress = (e) => e.lengthComputable && onProgress?.(e.loaded / e.total);
     x.onerror = () => reject(new ApiError("The upload was interrupted. Check that the backend is running, then try again."));
     x.onload = () => {

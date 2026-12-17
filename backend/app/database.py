@@ -30,6 +30,17 @@ def init_db() -> None:
             conn.execute("PRAGMA journal_mode=WAL")
     SessionLocal.configure(bind=engine)
     Base.metadata.create_all(engine)
+    _add_missing_columns(engine)
+
+
+def _add_missing_columns(engine) -> None:
+    """Databases made before photos had owners get the column. Their old photos stay unlisted."""
+    from sqlalchemy import inspect, text
+
+    if "owner" not in {c["name"] for c in inspect(engine).get_columns("uploaded_images")}:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE uploaded_images ADD COLUMN owner VARCHAR(32)"))
+            conn.execute(text("CREATE INDEX IF NOT EXISTS ix_uploaded_images_owner ON uploaded_images (owner)"))
 
 
 def get_db() -> Iterator[Session]:

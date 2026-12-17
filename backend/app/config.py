@@ -20,6 +20,14 @@ class Settings(BaseSettings):
     max_frames_per_kind: int = 20
     workers: int = 1  # images are large: one at a time keeps memory predictable
     frontend_dist: Path = ROOT / "frontend" / "dist"
+    # Requests per minute for each visitor. 0 turns a limit off.
+    rate_limit_read: int = 1200
+    rate_limit_write: int = 120
+    rate_limit_heavy: int = 30  # uploads, samples, analysis and processing runs
+    # Behind a proxy every request comes from the proxy. Name the header that holds the real address,
+    # like cf-connecting-ip behind a Cloudflare tunnel. Leave empty when clients connect directly.
+    trusted_proxy_header: str = ""
+    api_docs: bool = True  # the interactive pages at /docs and /redoc
 
     @property
     def db_url(self) -> str:
