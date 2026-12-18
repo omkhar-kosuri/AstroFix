@@ -24,6 +24,12 @@ if (-not $cloudflared) { $cloudflared = "${env:ProgramFiles(x86)}\cloudflared\cl
 if (-not (Test-Path $python)) { throw "No Python environment at $python. Follow the Backend setup section of README.md first." }
 if (-not (Test-Path $cloudflared)) { throw "cloudflared is not installed. Run: winget install Cloudflare.cloudflared" }
 
+try { $running = (Invoke-RestMethod "http://127.0.0.1:$Port/api/health" -TimeoutSec 3).status -eq "ok" } catch { $running = $false }
+if ($running) {
+    Write-Host "AstroFix is already running in another window on port $Port. Nothing to do; this window can be closed." -ForegroundColor Yellow
+    exit 0
+}
+
 $logs = Join-Path $root "storage\logs"
 New-Item -ItemType Directory -Force $logs | Out-Null
 $tunnelLog = Join-Path $logs "tunnel.log"
