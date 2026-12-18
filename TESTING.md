@@ -4,11 +4,11 @@
 .venv\Scripts\python -m pytest
 ```
 
-**Latest result: 104 passed, 0 failed** (17 December 2026, Windows 11). All test pictures are simulated. GitHub runs the same tests, the website build and a Docker build on every push.
+**Latest result: 111 passed, 0 failed** (18 December 2026, Windows 11). All test pictures are simulated; the organisers' real data is checked separately (see dataset/README.md). GitHub runs the same tests, the website build and a Docker build on every push.
 
 | File | Covers |
 |---|---|
-| `test_io.py` | Every format, bit depth, damaged and oversized files, a generated RAW file |
+| `test_io.py` | Every format, bit depth, damaged and oversized files, a generated RAW file, colour-camera FITS mosaics in all four Bayer layouts |
 | `test_processing.py` | Noise, glow, trails, hot pixels, star check, invented and lost stars |
 | `test_calibration.py` | Formulas, frames that do not match, missing frames, alignment, stacking |
 | `test_api.py` | Upload to download, errors, deletion, reports, simultaneous requests |

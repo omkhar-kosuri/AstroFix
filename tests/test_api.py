@@ -143,6 +143,21 @@ def test_calibration_through_the_api(client, sky):
     assert "median" in step["formula"]
 
 
+def test_adding_calibration_frames_remeasures_the_calibrated_photo(client):
+    """The camera's offset is not sky: once a dark is attached, noise and glow are measured without it."""
+    from dataset import simulate as S
+    c = S.camera_set(200, 300, np.random.default_rng(2), 3, 0, 0)
+    h = {"EXPTIME": 120.0, "ISOSPEED": 1600}
+    img = upload(client, fits_bytes(c["light"], **h), "light.fits").json()
+    before = client.post(f"/api/images/{img['id']}/analysis").json()
+    files = [("files", (f"dark{i}.fits", fits_bytes(a, **h))) for i, a in enumerate(c["dark"])]
+    assert all(f["usable"] for f in client.post(f"/api/images/{img['id']}/frames", data={"kind": "dark"}, files=files).json()["added"])
+    after = client.post(f"/api/images/{img['id']}/analysis").json()
+    assert after["frames"]["dark"] == 3
+    assert sum(after["background"]["level"]) < 0.7 * sum(before["background"]["level"])
+    assert after["noise"]["relative"] > before["noise"]["relative"]
+
+
 def test_calibration_without_frames_says_so(client, photo):
     job = wait(client, client.post(f"/api/images/{photo['id']}/calibration", json={}).json())
     assert not job["result"]["calibrated"]

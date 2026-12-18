@@ -87,16 +87,42 @@ def get_analysis(db: Session, image: UploadedImage, refresh: bool = False) -> An
                 row = _measure(db, image, row)
     counts = frame_counts(image)
     if row.report["frames"] != counts:
-        report = {**row.report, "frames": counts}
-        report["recommended"] = recommend(report)
-        row.report = report
-        db.commit()
+        calibration = lambda c: tuple(c.get(k, 0) for k in ("dark", "flat", "bias"))
+        if calibration(row.report["frames"]) != calibration(counts):
+            # Calibration frames change the measurements themselves, not just the advice.
+            with _analysing:
+                row = _measure(db, image, image.analysis)
+        else:
+            report = {**row.report, "frames": counts}
+            report["recommended"] = recommend(report)
+            row.report = report
+            db.commit()
     return row
+
+
+def _calibrated(image: UploadedImage) -> AstroImage:
+    """The photo as it will be after its calibration frames are applied.
+
+    A camera adds a fixed offset to every pixel. Measured before calibration, that offset counts as
+    sky, which makes the noise and glow look many times smaller than they are.
+    """
+    from calibration.frames import calibrate
+    usable = {k: [f for f in image.frames if f.kind == k and f.usable] for k in ("dark", "flat", "bias")}
+    raw = image.format == "RAW" and any(usable.values())
+    img = load(image.file, raw)
+    if not any(usable.values()):
+        return img
+    frames = {k: [load_image(storage.resolve(f.file), get_settings().max_pixels, raw) for f in v] for k, v in usable.items()}
+    cal = calibrate(img, frames["dark"], frames["flat"], frames["bias"])
+    if not cal.applied:
+        return img
+    return AstroImage(cal.data - np.float32(cal.offset), img.format, img.bit_depth, img.linear, img.black, img.white, img.metadata,
+                      img.exif, img.icc, img.fits_header)
 
 
 def _measure(db: Session, image: UploadedImage, old: AnalysisResult | None) -> AnalysisResult:
     t0 = time.perf_counter()
-    img = load(image.file)
+    img = _calibrated(image)
     found = detect_trails(img.data)
     report = analyse(img, frame_counts(image), found)
     trails = [{**t.to_dict(), "bend": [float(v) for v in t.bend]} for t in found]

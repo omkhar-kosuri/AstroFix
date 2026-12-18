@@ -38,7 +38,8 @@ def analyse(img: AstroImage, frames: dict[str, int] | None = None, trails: list[
     frames = frames or {}
     lum = luminance(a)
     model = model_background(a)
-    sky = max(float(model.level.mean()), 0.02)
+    # Calibrated linear data has a genuinely dark sky; an ordinary photo's floor stops tiny levels inflating the ratios.
+    sky = max(float(model.level.mean()), 0.002 if img.linear else 0.02)
     sigma = estimate_sigma(lum)
     rel_noise = sigma / sky
     hot = detect_hot_pixels(a)
@@ -119,7 +120,8 @@ def recommend(r: dict) -> dict:
             "reason": f"Noise is {noise['relative'] * 100:.1f}% of the sky level ({noise['grade']}).",
         },
         "background": {
-            "enabled": glow, "strength": 1.0, "darken": 0.0 if r["image"]["linear"] else 0.5,
+            # A clear colour cast is worth fixing even when the sky is evenly lit.
+            "enabled": glow or (r["image"]["channels"] == 3 and bg["colour_cast"] > 0.15), "strength": 1.0, "darken": 0.0 if r["image"]["linear"] else 0.5,
             "neutralise": bg["colour_cast"] > 0.08,
             "reason": f"Sky brightness varies by {bg['gradient'] * 100:.0f}% across the photo"
             + (f", with a {bg['colour_cast'] * 100:.0f}% colour cast." if bg["colour_cast"] > 0.08 else "."),

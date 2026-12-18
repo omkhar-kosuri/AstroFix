@@ -230,6 +230,42 @@ def _load_tiff(path: Path, max_pixels: int) -> AstroImage:
     return AstroImage(data, "TIFF", bits, linear, lo, hi, meta, icc=icc)
 
 
+_PATTERNS = ("RGGB", "BGGR", "GRBG", "GBRG")
+_GREEN = np.array([[0, 1, 0], [1, 4, 1], [0, 1, 0]], np.float32) / 4
+_RED_BLUE = np.array([[1, 2, 1], [2, 4, 2], [1, 2, 1]], np.float32) / 4
+
+
+def _bayer_pattern(header: fits.Header) -> str | None:
+    """The colour filter layout of a one-shot-colour camera, shifted by XBAYROFF/YBAYROFF if present."""
+    p = str(header.get("BAYERPAT", "")).strip().upper()
+    if p not in _PATTERNS:
+        return None
+    if int(header.get("XBAYROFF", 0) or 0) % 2:
+        p = p[1] + p[0] + p[3] + p[2]
+    if int(header.get("YBAYROFF", 0) or 0) % 2:
+        p = p[2:] + p[:2]
+    return p
+
+
+def demosaic(mosaic: np.ndarray, pattern: str) -> np.ndarray:
+    """Turn a raw colour-camera mosaic (H, W) into RGB (H, W, 3) by bilinear interpolation.
+
+    Done in floating point and linear throughout: subtracting bias and dark frames gives the same
+    result before or after this step, and the light stays proportional to the signal.
+    """
+    m = mosaic.astype(np.float32)
+    out = np.empty((*m.shape, 3), np.float32)
+    for c, colour in enumerate("RGB"):
+        mask = np.zeros(m.shape, np.float32)
+        for k, ch in enumerate(pattern):
+            if ch == colour:
+                mask[k // 2::2, k % 2::2] = 1
+        kernel = _GREEN if colour == "G" else _RED_BLUE
+        out[..., c] = cv2.filter2D(m * mask, -1, kernel, borderType=cv2.BORDER_REFLECT_101) / np.maximum(
+            cv2.filter2D(mask, -1, kernel, borderType=cv2.BORDER_REFLECT_101), 1e-6)
+    return out
+
+
 def _load_fits(path: Path, max_pixels: int) -> AstroImage:
     with fits.open(path, memmap=False) as hdus:
         hdu = next((h for h in hdus if h.is_image and h.header.get("NAXIS", 0) >= 2), None)
@@ -252,9 +288,14 @@ def _load_fits(path: Path, max_pixels: int) -> AstroImage:
     else:
         lo, hi, _ = _range_of(a)
     meta = _fits_metadata(header)
-    if header.get("BAYERPAT"):
-        meta["bayer_pattern"] = str(header["BAYERPAT"]).strip()
     data = ((a - lo) / (hi - lo)).astype(np.float32)
+    pattern = _bayer_pattern(header)
+    if pattern and data.shape[2] == 1:
+        data = demosaic(data[..., 0], pattern)
+        meta["bayer_pattern"] = pattern
+        meta["debayered"] = True
+    elif header.get("BAYERPAT"):
+        meta["bayer_pattern"] = str(header["BAYERPAT"]).strip()
     return AstroImage(data, "FITS", abs(bitpix), True, lo, hi, meta, fits_header=header)
 
 

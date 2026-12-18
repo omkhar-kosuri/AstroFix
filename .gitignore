@@ -12,3 +12,5 @@ AstroFix-AI.zip
 dataset/benchmark/
 deploy/azure/azure-server.txt
 *.tsbuildinfo
+dataset/organisers_results/*
+!dataset/organisers_results/results.md

@@ -109,6 +109,7 @@ class Calibration:
     applied: list[str] = field(default_factory=list)
     skipped: list[dict] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    offset: float = 0.0  # constant added after subtraction; take it off to measure the real sky
     formula: str = ""
     hot: np.ndarray | None = None
     invalid_flat_pixels: int = 0
@@ -184,6 +185,7 @@ def calibrate(
         low = float(np.quantile(luminance(L)[::4, ::4], 0.001))
         offset = max(0.0, 0.01 - low)
         L = L + offset
+        res.offset = offset
         res.notes.append(f"Added a constant {offset:.4f} so no faint signal is clipped at black.")
     res.data = L.astype(np.float32)
     return res

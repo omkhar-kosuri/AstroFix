@@ -93,3 +93,22 @@ Results (17 December 2026), processed with automatic settings and the starlet me
 | sony_a7iii.arw | RAW | 6024×4024 | 0 | 8509 | 99.8% | review | 79.2 |
 
 Every file opened and processed without an error. The RAW photos are daytime test scenes, not night skies; the thousands of "hot pixels" flagged in them are most likely sharp detail, so the hot-pixel count is not meaningful on photos like these.
+
+## The Cosmothon 2026 dataset
+
+The organisers' dataset is real data: 24 targets (galaxies, nebulae and star clusters), 40 exposures of 60 seconds each (80 for Trifid), from a ZWO ASI533MC Pro colour camera cooled to -10 °C on a GSO 6" f/5 Newtonian, with master dark, flat and bias frames. The zip is 13 GB (24 GB unpacked), so only what is needed is taken out of it:
+
+```
+python -m dataset.organisers unpack "C:\path\to\Cosmothon_2026_Dataset.zip" --per-target 1
+python -m dataset.organisers run                 # all targets; --only M13 M51 for some
+```
+
+`run` calibrates each photo with the master frames, measures it, applies the recommended corrections, and writes before and after previews to `dataset/organisers_results/` (not committed: the photos are the organisers') with a results table in `results.md`. A real photo has no clean answer, so the table reports the star check rather than an accuracy score.
+
+Working with this data led to three fixes in AstroFix:
+
+- **Colour camera files.** The files are raw colour mosaics (RGGB). They are now turned into colour when opened, by bilinear interpolation, which keeps the data linear so calibration gives the same result either way.
+- **Measuring after calibration.** Measured before calibration, the camera's fixed offset of about 2,790 units counted as sky, which made noise and glow look ten times smaller than they are, so nothing was switched on. Measurements now use the calibrated photo whenever calibration frames are attached.
+- **Colour casts on an even sky.** Background correction is now suggested for a strong colour cast even when the sky is evenly lit, which is typical of colour cameras before white balance.
+
+Note: the `OBJECT` names in some headers are wrong (several say "Sunflower" or "M12"); the folder names are right. The `M33` folder also holds Siril working files, which are skipped.

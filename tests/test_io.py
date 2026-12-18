@@ -93,3 +93,36 @@ def test_saving_keeps_size_and_values(tmp_path, sky, fmt, ext, channels):
     back = load_image(tmp_path / f"o{ext}")
     assert back.data.shape == a.shape
     assert np.abs(back.data - np.clip(a, 0, 1)).mean() < 0.01
+
+
+def _mosaic_fits(path, pattern="RGGB", dtype=np.uint16, scale=65535, **extra):
+    from astropy.io import fits
+    rgb = {"R": 0.6, "G": 0.3, "B": 0.1}
+    m = np.zeros((40, 40), np.float64)
+    for k, ch in enumerate(pattern):
+        m[k // 2::2, k % 2::2] = rgb[ch]
+    hdr = fits.Header({"BAYERPAT": pattern, "EXPTIME": 60.0, **extra})
+    fits.PrimaryHDU((m * scale).astype(dtype), hdr).writeto(path)
+    return rgb
+
+
+@pytest.mark.parametrize("pattern", ["RGGB", "BGGR", "GRBG", "GBRG"])
+def test_colour_camera_mosaics_become_rgb(tmp_path, pattern):
+    rgb = _mosaic_fits(tmp_path / "a.fits", pattern)
+    img = load_image(tmp_path / "a.fits")
+    assert img.data.shape == (40, 40, 3) and img.metadata["debayered"]
+    assert np.allclose(img.data[4:36, 4:36].mean((0, 1)), [rgb["R"], rgb["G"], rgb["B"]], atol=2e-4)
+
+
+def test_bayer_offset_shifts_the_pattern(tmp_path):
+    _mosaic_fits(tmp_path / "a.fits", "GRBG", XBAYROFF=1)  # GRBG shifted one column is RGGB
+    img = load_image(tmp_path / "a.fits")
+    assert img.metadata["bayer_pattern"] == "RGGB"
+    assert img.data[..., 0].mean() < img.data[..., 1].mean()  # what was stored as G now reads as R
+
+
+def test_float_master_frames_keep_the_same_scale_as_16_bit_lights(tmp_path):
+    _mosaic_fits(tmp_path / "light.fits")
+    _mosaic_fits(tmp_path / "master.fits", dtype=np.float32, scale=1.0)
+    light, master = load_image(tmp_path / "light.fits"), load_image(tmp_path / "master.fits")
+    assert np.abs(light.data - master.data).max() < 1e-4

@@ -176,7 +176,7 @@ The details, the settings and the known limits are in [SECURITY.md](SECURITY.md)
 
 - A 12-megapixel photo takes about 30 seconds on a laptop processor with the network, or 20 with the starlet method. Larger photos take longer and need more memory.
 - The network was trained on simulated skies. On simulated tests it clearly beats the classical methods; on a real Hubble photo with added noise it only matches them.
-- Nothing has been tested on the organisers' dataset yet. RAW reading has been checked with real Canon, Nikon and Sony files (daytime test photos), but not yet with real night-sky RAWs.
+- Tested on one exposure from each of the 24 targets in the organisers' dataset (real colour-camera FITS with master calibration frames); see [dataset/README.md](dataset/README.md#the-cosmothon-2026-dataset). The noise model has not been retrained on it yet. RAW reading has been checked with real Canon, Nikon and Sony files (daytime test photos), but not yet with real night-sky RAWs.
 - The star check is a consistency check, not scientific proof. It cannot judge anything fainter than about five times the noise.
 - Photos with trees, buildings or mountains are treated as if they were all sky.
 - Background removal can dim a nebula that fills the whole frame.
