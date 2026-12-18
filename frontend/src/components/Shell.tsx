@@ -8,7 +8,7 @@ import { cx } from "./ui";
 
 export function Logo() {
   return (
-    <Link to="/" className="flex items-center gap-2.5 text-[18px] font-medium tracking-tight">
+    <Link to="/dashboard" aria-label="AstroFix AI dashboard" className="flex items-center gap-2.5 text-[18px] font-medium tracking-tight">
       <span className="grid size-10 place-items-center rounded-[13px] bg-[linear-gradient(145deg,#5b8fff,#2458e6)] shadow-[0_8px_24px_-6px_rgb(49_112_255/0.8),inset_0_1px_0_rgb(255_255_255/0.35)]">
         <Reticle className="size-6 text-white" />
       </span>
