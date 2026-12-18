@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 
 import { Backdrop, Logo } from "../components/Shell";
+import { Splash } from "../components/Splash";
 import { Eyebrow, LinkButton, Segments } from "../components/ui";
 import { FIT, Viewer } from "../components/Viewer";
 import { useLoad, useTitle } from "../lib/hooks";
@@ -50,6 +51,7 @@ export default function Landing() {
   const d = DEMOS[demo];
 
   return (
+    <Splash>
     <div className="relative isolate overflow-x-clip">
       <Backdrop url={null} />
       <div className="relative">
@@ -175,6 +177,7 @@ export default function Landing() {
         </footer>
       </div>
     </div>
+    </Splash>
   );
 }
 
