@@ -2,6 +2,8 @@
 
 Everything AstroFix AI uses: data, research, libraries, services, AI tools and design sources, with links. For Cosmothon Demo Day.
 
+A printable copy for the judges: [documentation/AstroFix-AI-References.pdf](documentation/AstroFix-AI-References.pdf) (source: [references.html](documentation/references.html)).
+
 ## Data
 
 | What | Where it comes from | Licence | How we use it |
