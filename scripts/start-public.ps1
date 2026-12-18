@@ -4,14 +4,17 @@ then redeploys the Vercel website so it talks to the new tunnel address.
 
     powershell -ExecutionPolicy Bypass -File scripts\start-public.ps1
 
-Keep the window open while people use the site; press Ctrl+C to stop everything.
+Keep the window open while people use the site; press Ctrl+C or close the window to stop everything.
+If the backend or the tunnel stops, or the public address stops answering for 3 minutes (for example
+after Wi-Fi drops or the PC wakes from sleep), everything restarts on its own with a new address.
 Options: -Site sets the website address allowed to call the backend; -SkipDeploy keeps the current
-Vercel build (only useful when the tunnel address has not changed).
+Vercel build (only useful when the tunnel address has not changed); -NoRestart stops after one run.
 #>
 param(
     [string]$Site = "https://astrofix-ai.vercel.app",
     [int]$Port = 8000,
-    [switch]$SkipDeploy
+    [switch]$SkipDeploy,
+    [switch]$NoRestart
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
@@ -24,14 +27,15 @@ if (-not (Test-Path $cloudflared)) { throw "cloudflared is not installed. Run: w
 $logs = Join-Path $root "storage\logs"
 New-Item -ItemType Directory -Force $logs | Out-Null
 $tunnelLog = Join-Path $logs "tunnel.log"
-Remove-Item $tunnelLog -ErrorAction SilentlyContinue
 
 $env:ASTROFIX_ALLOWED_ORIGINS = "$Site,http://localhost:5173,http://127.0.0.1:5173"
 # Every request arrives from the tunnel, so count visitors by the address Cloudflare reports.
 # Safe because the backend only listens on this PC (127.0.0.1), where only the tunnel reaches it.
 $env:ASTROFIX_TRUSTED_PROXY_HEADER = "cf-connecting-ip"
 $env:ASTROFIX_API_DOCS = "false"  # no interactive API pages on the public address
+function Start-Once {
 $api = $null; $tunnel = $null
+Remove-Item $tunnelLog -ErrorAction SilentlyContinue
 try {
     Write-Host "Starting the backend on port $Port..."
     $api = Start-Process $python -ArgumentList "-m", "uvicorn", "backend.app.main:app", "--host", "127.0.0.1", "--port", $Port, "--no-server-header" `
@@ -76,10 +80,26 @@ try {
     Write-Host ""
     Write-Host "AstroFix is live at $Site (backend $url)."
     Write-Host "Keep this window open. Press Ctrl+C to stop."
-    while (-not $api.HasExited -and -not $tunnel.HasExited) { Start-Sleep 5 }
-    Write-Warning "The backend or the tunnel stopped; see storage\logs."
+    # Watch the processes, and check once a minute that the public address still answers.
+    $failures = 0; $tick = 0
+    while (-not $api.HasExited -and -not $tunnel.HasExited) {
+        Start-Sleep 5
+        if ((++$tick % 12) -ne 0) { continue }
+        try { $ok = (Invoke-RestMethod "$url/api/health" -TimeoutSec 15).status -eq "ok" } catch { $ok = $false }
+        if ($ok) { $failures = 0 } else { $failures++; Write-Warning "$(Get-Date -Format T) The public address did not answer ($failures of 3)." }
+        if ($failures -ge 3) { break }
+    }
+    Write-Warning "$(Get-Date -Format T) The backend or the tunnel stopped working; see storage\logs."
 }
 finally {
     foreach ($p in @($tunnel, $api)) { if ($p -and -not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } }
     Write-Host "Stopped."
+}
+}
+
+while ($true) {
+    try { Start-Once } catch { Write-Warning "$(Get-Date -Format T) $($_.Exception.Message)" }
+    if ($NoRestart) { break }
+    Write-Host "Restarting in 20 seconds (press Ctrl+C to stop)..."
+    Start-Sleep 20
 }
