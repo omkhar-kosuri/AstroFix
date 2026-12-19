@@ -10,6 +10,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
 import App from "./App";
+import { Crash } from "./components/Crash";
 import { installTilt } from "./lib/tilt";
 
 installTilt();
@@ -17,9 +18,11 @@ installTilt();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <MotionConfig reducedMotion="user">
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <Crash>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </Crash>
     </MotionConfig>
   </StrictMode>,
 );

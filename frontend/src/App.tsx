@@ -1,18 +1,19 @@
-import { lazy, Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 
 import { Palette } from "./components/Palette";
 import { Shell } from "./components/Shell";
 import { EmptyState, LinkButton, Loading } from "./components/ui";
+import { lazyPage } from "./lib/lazy";
 import Landing from "./pages/Landing";
 
-const Dashboard = lazy(() => import("./pages/Dashboard"));
-const Upload = lazy(() => import("./pages/Upload"));
-const Analysis = lazy(() => import("./pages/Analysis"));
-const Studio = lazy(() => import("./pages/Studio"));
-const Compare = lazy(() => import("./pages/Compare"));
-const Results = lazy(() => import("./pages/Results"));
-const History = lazy(() => import("./pages/History"));
+const Dashboard = lazyPage(() => import("./pages/Dashboard"));
+const Upload = lazyPage(() => import("./pages/Upload"));
+const Analysis = lazyPage(() => import("./pages/Analysis"));
+const Studio = lazyPage(() => import("./pages/Studio"));
+const Compare = lazyPage(() => import("./pages/Compare"));
+const Results = lazyPage(() => import("./pages/Results"));
+const History = lazyPage(() => import("./pages/History"));
 
 export default function App() {
   const { pathname } = useLocation();

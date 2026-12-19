@@ -1,6 +1,6 @@
 import { motion, useInView } from "framer-motion";
 import { ArrowRight, Camera, ChevronDown, ChevronRight, Rotate3d, Smartphone, Telescope, TriangleAlert } from "lucide-react";
-import { lazy, Suspense, useRef, useState } from "react";
+import { type ComponentType, lazy, Suspense, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { Backdrop, Logo } from "../components/Shell";
@@ -41,7 +41,10 @@ const PIPELINE = [
 const H2 = "font-display text-[clamp(2.2rem,4vw,3.25rem)] leading-[1.05] font-medium tracking-[-0.035em]";
 
 // three.js is large, so the galaxy loads in its own file after the page itself.
-const Galaxy = lazy(() => import("../components/Galaxy"));
+// The galaxy is decoration: if its code fails to download, the page simply goes without it.
+const Galaxy = lazy<ComponentType<{ paused?: boolean; className?: string }>>(() =>
+  import("../components/Galaxy").catch(() => ({ default: () => null })),
+);
 
 export default function Landing() {
   useTitle("");
