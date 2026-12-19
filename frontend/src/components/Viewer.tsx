@@ -1,5 +1,5 @@
 import { animate, useReducedMotion } from "framer-motion";
-import { Maximize, ZoomIn, ZoomOut } from "lucide-react";
+import { Maximize2, Minimize2, Scan, ZoomIn, ZoomOut } from "lucide-react";
 import { type PointerEvent as ReactPointer, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 import { cx } from "./ui";
@@ -31,7 +31,10 @@ interface Props {
 }
 
 export function Viewer({ width, height, src, alt, after, afterAlt, view, onView, overlay, label, cover, intro, className, children }: Props) {
+  const root = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
+  const hovered = useRef(false);
+  const [full, setFull] = useState(false);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [split, setSplit] = useState(50);
   const [failed, setFailed] = useState(false);
@@ -41,6 +44,9 @@ export function Viewer({ width, height, src, alt, after, afterAlt, view, onView,
   const still = useReducedMotion();
   const touched = useRef(false); // the reader has moved the divider, so no animation may take it back
   const ready = size.w > 0;
+  const splitNow = useRef(split);
+  splitNow.current = split;
+  const peek = useRef<number | null>(null); // where the divider was while Space shows the original
 
   useEffect(() => {
     if (!intro || !after || still || !ready || touched.current) return;
@@ -84,6 +90,45 @@ export function Viewer({ width, height, src, alt, after, afterAlt, view, onView,
     return () => el.removeEventListener("wheel", wheel);
   }, [zoomAt]);
 
+  // Full screen: the viewer fills the display (good on a projector). Esc or F leaves.
+  const canFull = typeof document !== "undefined" && !!document.documentElement.requestFullscreen;
+  useEffect(() => {
+    const change = () => setFull(!!root.current && document.fullscreenElement === root.current);
+    document.addEventListener("fullscreenchange", change);
+    return () => document.removeEventListener("fullscreenchange", change);
+  }, []);
+  const toggleFull = useCallback(() => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else root.current?.requestFullscreen().catch(() => {});
+  }, []);
+
+  // Keyboard shortcuts, for the viewer under the mouse or holding focus (the ? sheet lists them).
+  useEffect(() => {
+    const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    const mine = () => hovered.current || !!root.current?.contains(document.activeElement) || document.fullscreenElement === root.current;
+    const down = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || !mine()) return;
+      const k = e.key;
+      if ((k === "f" || k === "F") && canFull) toggleFull();
+      else if (k === "+" || k === "=") zoomAt(1.5);
+      else if (k === "-" || k === "_") zoomAt(1 / 1.5);
+      else if (k === "0") onView(FIT);
+      else if (k === " " && after) {
+        if (peek.current === null) { peek.current = splitNow.current; touched.current = true; setSplit(100); }
+      } else if ((k === "ArrowLeft" || k === "ArrowRight") && after && !(e.target instanceof Element && e.target.closest('[role="slider"]'))) {
+        touched.current = true;
+        setSplit((v) => Math.min(98, Math.max(2, v + (k === "ArrowLeft" ? -5 : 5))));
+      } else return;
+      e.preventDefault();
+    };
+    const up = (e: KeyboardEvent) => {
+      if (e.key === " " && peek.current !== null) { setSplit(peek.current); peek.current = null; }
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
+  }, [after, zoomAt, onView, toggleFull, canFull]);
+
   const move = (e: ReactPointer) => {
     const before = pointers.current.get(e.pointerId);
     if (!before) return;
@@ -113,7 +158,8 @@ export function Viewer({ width, height, src, alt, after, afterAlt, view, onView,
   );
 
   return (
-    <div className={cx("relative overflow-hidden rounded-xl border border-line bg-[#07080d]", className)}>
+    <div ref={root} onPointerEnter={() => { hovered.current = true; }} onPointerLeave={() => { hovered.current = false; }}
+      className={cx("relative overflow-hidden rounded-xl border border-line bg-[#04060a]", className, full && "!h-full !rounded-none !border-0")}>
       <div ref={box} className={cx("absolute inset-0", view.zoom > 1 ? "cursor-grab touch-none active:cursor-grabbing" : "touch-pan-y")}
         onPointerDown={(e) => { pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (view.zoom > 1) e.currentTarget.setPointerCapture(e.pointerId); }}
         onPointerMove={move} onPointerUp={(e) => pointers.current.delete(e.pointerId)} onPointerCancel={(e) => pointers.current.delete(e.pointerId)}
@@ -127,20 +173,23 @@ export function Viewer({ width, height, src, alt, after, afterAlt, view, onView,
       </div>
       {after && <Divider split={split} onSplit={(v) => { touched.current = true; setSplit(v); }} box={box} />}
       {failed && <p role="alert" className="absolute inset-0 grid place-items-center bg-black/80 p-6 text-center text-soft">This picture could not be loaded. Check that the backend is running, then reload the page.</p>}
-      {label && <span className="absolute top-3 left-3 rounded-md bg-night/85 px-2.5 py-1 text-sm font-medium">{label}</span>}
+      {label && <span className="glass-ios absolute top-3 left-3 rounded-full px-3 py-1 text-sm font-medium">{label}</span>}
       {children}
-      <div className="absolute right-3 bottom-3 flex items-center gap-0.5 rounded-lg border border-line bg-night/90 p-1">
-        <IconButton label="Zoom out" onClick={() => zoomAt(1 / 1.5)} disabled={view.zoom <= 1}><ZoomOut size={18} /></IconButton>
+      <div className="glass-ios absolute right-3 bottom-3 flex items-center gap-0.5 rounded-full p-1">
+        <IconButton label="Zoom out (-)" onClick={() => zoomAt(1 / 1.5)} disabled={view.zoom <= 1}><ZoomOut size={18} /></IconButton>
         <span className="readout w-12 text-center text-[13px]" title="1x fits the screen">{view.zoom.toFixed(1)}x</span>
-        <IconButton label="Zoom in" onClick={() => zoomAt(1.5)} disabled={view.zoom >= 16}><ZoomIn size={18} /></IconButton>
-        <IconButton label="Fit to screen" onClick={() => onView(FIT)} disabled={view.zoom === 1}><Maximize size={17} /></IconButton>
+        <IconButton label="Zoom in (+)" onClick={() => zoomAt(1.5)} disabled={view.zoom >= 16}><ZoomIn size={18} /></IconButton>
+        <IconButton label="Fit the whole picture (0)" onClick={() => onView(FIT)} disabled={view.zoom === 1}><Scan size={17} /></IconButton>
+        {canFull && (
+          <IconButton label={full ? "Leave full screen (F)" : "Full screen (F)"} onClick={toggleFull}>{full ? <Minimize2 size={17} /> : <Maximize2 size={17} />}</IconButton>
+        )}
       </div>
     </div>
   );
 }
 
 function IconButton({ label, children, ...rest }: { label: string; onClick: () => void; disabled?: boolean; children: ReactNode }) {
-  return <button type="button" aria-label={label} title={label} {...rest} className="grid size-9 place-items-center rounded-md text-soft hover:bg-raised hover:text-ink disabled:opacity-35">{children}</button>;
+  return <button type="button" aria-label={label} title={label} {...rest} className="grid size-9 place-items-center rounded-full text-soft transition-colors hover:bg-white/10 hover:text-ink disabled:opacity-35">{children}</button>;
 }
 
 function Divider({ split, onSplit, box }: { split: number; onSplit: (v: number) => void; box: React.RefObject<HTMLDivElement | null> }) {
@@ -150,8 +199,8 @@ function Divider({ split, onSplit, box }: { split: number; onSplit: (v: number) 
   };
   return (
     <>
-      <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-night/85 px-2.5 py-1 text-sm font-medium text-sodium">Before</span>
-      <span className="pointer-events-none absolute top-3 right-3 rounded-md bg-night/85 px-2.5 py-1 text-sm font-medium text-ink">After</span>
+      <span className="glass-ios pointer-events-none absolute top-3 left-3 rounded-full px-3 py-1 text-sm font-medium text-sodium">Before</span>
+      <span className="glass-ios pointer-events-none absolute top-3 right-3 rounded-full px-3 py-1 text-sm font-medium text-ink">After</span>
       <div role="slider" tabIndex={0} aria-label="Before and after divider" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(split)}
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); set(e.clientX); }}
         onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && set(e.clientX)}
@@ -161,7 +210,7 @@ function Divider({ split, onSplit, box }: { split: number; onSplit: (v: number) 
         }}
         className="absolute inset-y-0 z-10 flex w-11 -translate-x-1/2 cursor-ew-resize touch-none justify-center" style={{ left: `${split}%` }}>
         <span className="h-full w-0.5 bg-white/90" />
-        <span className="absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-night">
+        <span className="absolute top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full border-2 border-white/90 bg-white/15 shadow-[inset_0_1px_0.5px_rgb(255_255_255/0.6),0_6px_20px_rgb(0_0_0/0.5)] backdrop-blur-md">
           <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="white" strokeWidth="2.500" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 7l-5 5 5 5M15 7l5 5-5 5" /></svg>
         </span>
       </div>

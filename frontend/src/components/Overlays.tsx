@@ -18,7 +18,7 @@ export function TrailMarks({ trails, chosen, width }: { trails: Trail[]; chosen?
         return (
           <g key={t.id} stroke={colour}>
             {[1, -1].map((s) => <line key={s} x1={t.x1 + nx * s} y1={t.y1 + ny * s} x2={t.x2 + nx * s} y2={t.y2 + ny * s} strokeWidth={1.75} strokeDasharray={picked ? undefined : "6 5"} {...FIXED} />)}
-            <circle cx={mx} cy={my} r={size * 0.72} fill="#04060c" stroke={colour} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
+            <circle cx={mx} cy={my} r={size * 0.72} fill="#05070b" stroke={colour} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
             <text x={mx} y={my} fill={colour} stroke="none" fontSize={size} fontWeight={700} textAnchor="middle" dominantBaseline="central">{t.id}</text>
           </g>
         );
@@ -35,7 +35,7 @@ export function ReviewMarks({ validation, width, active }: { validation: Validat
   return (
     <>
       {validation.review.map((r, i) => (
-        <circle key={i} cx={r.x} cy={r.y} r={width / (active === i ? 60 : 110)} stroke={r.kind.startsWith("new") ? "#ff6b6b" : "#f2c14e"} strokeWidth={active === i ? 3 : 1.75} {...FIXED} />
+        <circle key={i} cx={r.x} cy={r.y} r={width / (active === i ? 60 : 110)} stroke={r.kind.startsWith("new") ? "#fb7185" : "#f2c14e"} strokeWidth={active === i ? 3 : 1.75} {...FIXED} />
       ))}
     </>
   );
@@ -48,7 +48,7 @@ export function ChangeMarks({ validation, width }: { validation: Validation; wid
       {(validation.regions ?? []).map((r, i) => {
         // Trails and hot pixels were meant to change; anything else is what a person should look at.
         const meant = r.cause === "trail removal" || r.cause === "hot pixel repair";
-        return <rect key={i} x={r.x} y={r.y} width={r.width} height={r.height} stroke={meant ? "#a3bdff" : "#f2c14e"} strokeWidth={2.5} strokeDasharray="8 5" {...FIXED} />;
+        return <rect key={i} x={r.x} y={r.y} width={r.width} height={r.height} stroke={meant ? "#a5f3fc" : "#f2c14e"} strokeWidth={2.5} strokeDasharray="8 5" {...FIXED} />;
       })}
       <ReviewMarks validation={validation} width={width} />
     </>

@@ -1,11 +1,11 @@
-import { Download, FileText } from "lucide-react";
+import { Check, Copy, Download, FileText, Share2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import { ChangeMarks, ReviewMarks } from "../components/Overlays";
 import { ReviewPanel } from "../components/Review";
 import { StageHead, useBackdrop } from "../components/Shell";
-import { Card, cx, ErrorNote, FileLink, LinkButton, Loading, Segments, Tag, Verdict } from "../components/ui";
+import { Button, Card, cx, ErrorNote, FileLink, LinkButton, Loading, Segments, Tag, Verdict } from "../components/ui";
 import { FIT, Viewer, viewerHeight } from "../components/Viewer";
 import { urls } from "../lib/api";
 import { count, decibels, OPERATIONS } from "../lib/format";
@@ -28,6 +28,7 @@ export default function Results() {
   const [brighten, setBrighten] = useState<boolean>();
   const [active, setActive] = useState<number>();
   const [marks, setMarks] = useState(false);
+  const [copied, setCopied] = useState<"yes" | "no">();
 
   if (error) return <ErrorNote>{error}</ErrorNote>;
   if (!job) return <Loading label="Opening the result" />;
@@ -37,6 +38,28 @@ export default function Results() {
   // Dark linear photos would look black in an ordinary picture file, so brightening is the default for them.
   const stretched = (brighten ?? image.linear) && format !== "fits";
   const explained = v.stars.new - v.stars.new_unexplained;
+
+  // A short plain-text summary to paste into a chat or a report. Results belong to this browser,
+  // so a link would not open for anyone else; the summary carries the numbers instead.
+  const canShare = typeof navigator.share === "function" && matchMedia("(pointer: coarse)").matches;
+  const summary = () => [
+    `AstroFix AI result for ${image.name}`,
+    `Verdict: ${v.verdict === "clear" ? "no unexplained changes" : v.verdict === "review" ? "worth a look" : "not checked"}`,
+    v.stars.matched_percent === null ? "Stars kept: no sources found in the original" : `Stars kept: ${v.stars.matched_percent}% (${count(v.stars.matched)} of ${count(v.stars.original)})`,
+    `New sources, unexplained: ${count(v.stars.new_unexplained)}`,
+    `Brightness-changed area: ${v.pixels.heavily_altered_percent}%`,
+    "This is a consistency check, not scientific proof.",
+  ].join("\n");
+  const share = async () => {
+    try {
+      if (canShare) await navigator.share({ title: "AstroFix AI result", text: summary() });
+      else await navigator.clipboard.writeText(summary());
+      setCopied("yes");
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") setCopied("no");
+    }
+    setTimeout(() => setCopied(undefined), 2500);
+  };
 
   const toViewer = () => document.getElementById("result-view")?.scrollIntoView({ block: "center" });
   const show = (i: number) => {
@@ -92,6 +115,12 @@ export default function Results() {
             <div className="mt-5 grid gap-2.5">
               <FileLink look="accent" href={urls.download(jobId, format, stretched)}><Download size={18} aria-hidden /> Download photo</FileLink>
               <FileLink href={urls.report(jobId, "html")}><FileText size={18} aria-hidden /> Download report</FileLink>
+              <Button look="secondary" onClick={share}>
+                {copied === "yes" ? <><Check size={18} aria-hidden /> {canShare ? "Shared" : "Summary copied"}</>
+                  : copied === "no" ? "Could not copy. Try again."
+                  : <>{canShare ? <Share2 size={18} aria-hidden /> : <Copy size={18} aria-hidden />} {canShare ? "Share summary" : "Copy summary"}</>}
+              </Button>
+              <span role="status" className="sr-only">{copied === "yes" ? "Summary copied" : ""}</span>
               <div className="flex flex-wrap justify-center gap-x-5 text-sm">
                 <a href={urls.report(jobId, "json")} download className="py-2 text-ice hover:text-ink">Report as JSON</a>
                 <a href={urls.original(image.id)} download className="py-2 text-ice hover:text-ink">Untouched original</a>

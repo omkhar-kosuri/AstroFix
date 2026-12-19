@@ -7,12 +7,12 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 
 const LOOK = {
   primary: "bg-white text-night shadow-[0_8px_24px_-10px_rgb(255_255_255/0.5)] hover:bg-ice",
-  accent: "bg-accent text-white shadow-[0_10px_30px_-8px_rgb(49_112_255/0.85),inset_0_1px_0_rgb(255_255_255/0.25)] hover:bg-[#4d85ff]",
-  secondary: "glass text-ink hover:border-edge hover:bg-raised",
-  quiet: "text-soft hover:bg-raised hover:text-ink",
+  accent: "glass-tint hover:brightness-110",
+  secondary: "glass-ios text-ink hover:bg-white/10",
+  quiet: "text-soft hover:bg-white/[0.08] hover:text-ink",
   danger: "bg-alert/15 text-[#ffd2cd] border border-alert/50 hover:bg-alert/25",
 };
-const SHAPE = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-medium whitespace-nowrap transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45";
+const SHAPE = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-medium whitespace-nowrap transition-[color,background-color,border-color,transform,filter] duration-150 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45";
 type Look = keyof typeof LOOK;
 
 export function Button({ look = "primary", busy, className, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { look?: Look; busy?: boolean }) {
@@ -104,8 +104,8 @@ export function Verdict({ verdict }: { verdict: "clear" | "review" | null }) {
 export function Toggle({ on, onChange, label, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)}
-      className={cx("relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-40", on ? "border-accent bg-accent shadow-[0_0_14px_-2px_rgb(49_112_255/0.8)]" : "border-edge bg-raised")}>
-      <motion.span layout transition={{ duration: 0.15 }} className={cx("absolute top-[3px] size-4 rounded-full", on ? "right-[3px] bg-white" : "left-[3px] bg-soft")} />
+      className={cx("relative h-6 w-11 shrink-0 rounded-full border transition-colors disabled:opacity-40", on ? "glass-tint" : "glass-ios")}>
+      <motion.span layout transition={{ duration: 0.15 }} className={cx("absolute top-[3px] size-4 rounded-full", on ? "right-[3px] bg-white shadow-[0_2px_6px_rgb(0_0_0/0.45)]" : "left-[3px] bg-white/75 shadow-[0_2px_6px_rgb(0_0_0/0.45)]")} />
     </button>
   );
 }
@@ -126,10 +126,10 @@ export function Slider({ label, value, onChange, disabled }: { label: string; va
 
 export function Segments<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: ReactNode; title?: string }[]; onChange: (v: T) => void }) {
   return (
-    <div role="group" aria-label={label} className="glass inline-flex max-w-full flex-wrap rounded-full p-1">
+    <div role="group" aria-label={label} className="glass-ios inline-flex max-w-full flex-wrap rounded-full p-1">
       {options.map((o) => (
         <button key={o.value} type="button" title={o.title} aria-pressed={value === o.value} onClick={() => onChange(o.value)}
-          className={cx("inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors", value === o.value ? "bg-accent text-white shadow-[0_0_16px_-4px_rgb(49_112_255/0.9)]" : "text-soft hover:text-ink")}>
+          className={cx("inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors", value === o.value ? "glass-thumb" : "text-soft hover:text-ink")}>
           {o.label}
         </button>
       ))}
@@ -144,7 +144,7 @@ export function Reveal({ label, children, className }: { label: string; children
   return (
     <div className={className}>
       <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
-        className="glass inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-[15px] font-medium text-soft hover:border-edge hover:text-ink">
+        className="glass-ios inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-[15px] font-medium text-soft transition-colors hover:bg-white/10 hover:text-ink">
         <ChevronDown size={18} aria-hidden className={cx("transition-transform duration-200", open && "rotate-180")} />{label}
       </button>
       <div id={id} hidden={!open} className="mt-4">{open && children}</div>
@@ -166,7 +166,7 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function EmptyState({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-edge bg-night/30 px-6 py-14 text-center backdrop-blur-md">
+    <div className="glass rounded-2xl px-6 py-14 text-center">
       <h2 className="text-xl">{title}</h2>
       <p className="mx-auto mt-2 mb-5 max-w-[48ch] text-soft">{children}</p>
       {action}

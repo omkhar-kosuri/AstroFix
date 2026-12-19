@@ -29,7 +29,7 @@ export function Samples() {
       <div className="grid gap-4 md:grid-cols-3">
         {!data && [0, 1, 2].map((i) => <Skeleton key={i} className="h-80" />)}
         {data?.samples.map((s) => (
-          <article key={s.id} className="flex flex-col overflow-hidden rounded-xl border border-line bg-panel">
+          <article key={s.id} data-tilt="4" className="flex flex-col overflow-hidden rounded-xl border border-line bg-panel">
             <img src={`/demo/${s.id}_before.jpg`} alt="" className="aspect-[16/9] w-full object-cover" />
             <div className="flex flex-1 flex-col items-start p-4">
               <Tag>{s.kind}</Tag>

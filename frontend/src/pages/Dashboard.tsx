@@ -5,6 +5,7 @@ import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
 
 import { useBackdrop } from "../components/Shell";
 import { Card, cx, EmptyState, ErrorNote, LinkButton, PageHead, Segments, Skeleton, Tag, Verdict } from "../components/ui";
+import { FIT, Viewer } from "../components/Viewer";
 import { api, urls } from "../lib/api";
 import { ago, CAMERAS, count, OPERATIONS, when } from "../lib/format";
 import { useLoad, useTitle } from "../lib/hooks";
@@ -51,18 +52,13 @@ export default function Dashboard() {
         </dl>
       )}
 
-      <div className="grid gap-5 lg:min-h-[540px] lg:grid-cols-[300px_minmax(0,1fr)_340px]">
-        <div className="grid content-start gap-5">
-          {!photos && !error && <><Skeleton className="h-64" /><Skeleton className="h-64" /></>}
-          {photos?.length === 0 && (
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        {!data && !error ? <Skeleton className="h-[540px]" />
+          : photos?.length === 0 ? (
             <EmptyState title="No photos yet" action={<LinkButton to="/upload#samples" look="secondary">Try a sample</LinkButton>}>
               Your photos appear here with their camera and file details.
             </EmptyState>
-          )}
-          {photos?.slice(0, 2).map((p) => <PhotoCard key={p.id} photo={p} />)}
-        </div>
-
-        <Stage last={last} />
+          ) : <Stage last={last} job={job} photo={job?.image ?? photos?.[0]} />}
 
         <QualityReport last={last} job={job} byDay={stats?.by_day} loading={!data && !error} />
       </div>
@@ -73,16 +69,19 @@ export default function Dashboard() {
         {models && pickModels(models).map((m) => <ModelCard key={m.id} model={m} />)}
       </div>
 
-      {photos && photos.length > 2 && (
+      {photos && photos.length > 0 && (
         <section className="mt-10">
-          <h2 className="mb-4 text-xl">All your photos</h2>
+          <h2 className="mb-4 text-xl">Your photos</h2>
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {photos.map((p) => (
               <li key={p.id}>
-                <Link to={`/studio/${p.id}`} className="glass group block overflow-hidden rounded-xl p-1.5">
-                  <img src={urls.photo(p.id, "auto", 480)} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-[13px] bg-black object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]" />
+                <Link to={`/studio/${p.id}`} data-tilt className="glass group block overflow-hidden rounded-xl p-1.5">
+                  <span className="relative block overflow-hidden rounded-[13px]">
+                    <img src={urls.photo(p.id, "auto", 480)} alt="" loading="lazy" className="aspect-[4/3] w-full bg-black object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]" />
+                    <span className="absolute top-2 right-2">{p.has_analysis ? <Tag tone="clear">Analysed</Tag> : <Tag tone="look">Not analysed</Tag>}</span>
+                  </span>
                   <span className="block truncate px-1.5 pt-2 text-sm font-medium" title={p.name}>{p.name}</span>
-                  <span className="block px-1.5 pb-1 text-sm text-faint">{CAMERAS[p.camera_type]}, {p.format}</span>
+                  <span className="block px-1.5 pb-1 text-sm text-faint">{CAMERAS[p.camera_type].split(" ")[0]} · {p.width}×{p.height} · {p.format}</span>
                 </Link>
               </li>
             ))}
@@ -93,62 +92,46 @@ export default function Dashboard() {
   );
 }
 
-function PhotoCard({ photo: p }: { photo: Photo }) {
-  return (
-    <Card title={<span className="block truncate" title={p.name}>{p.name}</span>} sub={ago(p.created_at)} to={`/analysis/${p.id}`}>
-      <div className="relative overflow-hidden rounded-xl ring-1 ring-white/10">
-        <img src={urls.photo(p.id, "auto", 600)} alt="" loading="lazy" className="aspect-[16/10] w-full bg-black object-cover" />
-        <span className="absolute top-2.5 right-2.5">
-          {p.has_analysis ? <Tag tone="clear">Analysed</Tag> : <Tag tone="look">Not analysed</Tag>}
-        </span>
-      </div>
-      <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
-        {[
-          ["Camera", CAMERAS[p.camera_type].split(" ")[0]],
-          ["Size", `${p.width}×${p.height}`],
-          ["Format", `${p.format}, ${p.bit_depth}-bit`],
-        ].map(([k, v]) => (
-          <div key={k} className="min-w-0">
-            <dt className="text-faint">{k}</dt>
-            <dd className="readout text-ink [overflow-wrap:anywhere]">{v}</dd>
-          </div>
-        ))}
-      </dl>
-    </Card>
-  );
-}
-
-/** The open middle: the latest result shows through, with its controls floating at the bottom. */
-function Stage({ last }: { last?: HistoryItem }) {
-  const tools = last
+/** The middle of the page: the latest result, before and after, with its details and shortcuts on glass. */
+function Stage({ last, job, photo: p }: { last?: HistoryItem; job?: Job; photo?: Photo }) {
+  const [view, setView] = useState(FIT);
+  if (!p) return null;
+  const done = last && job?.image.id === p.id ? last : undefined;
+  const tools = done
     ? [
-        { to: `/results/${last.id}`, label: "Open the result", icon: ArrowUpRight },
-        { to: `/compare/${last.id}`, label: "Compare before and after", icon: SplitSquareHorizontal },
-        { to: `/studio/${last.image_id}?run=${last.id}`, label: "Adjust in the studio", icon: Layers },
-        { to: `/analysis/${last.image_id}`, label: "See the analysis", icon: Aperture },
-        { href: urls.download(last.id, "png", false), label: "Download PNG", icon: Download },
+        { to: `/results/${done.id}`, label: "Open the result", icon: ArrowUpRight },
+        { to: `/compare/${done.id}`, label: "Compare before and after", icon: SplitSquareHorizontal },
+        { to: `/studio/${done.image_id}?run=${done.id}`, label: "Adjust in the studio", icon: Layers },
+        { to: `/analysis/${done.image_id}`, label: "See the analysis", icon: Aperture },
+        { href: urls.download(done.id, "png", false), label: "Download PNG", icon: Download },
       ]
-    : [];
+    : [
+        { to: `/studio/${p.id}`, label: "Clean it in the studio", icon: Layers },
+        { to: `/analysis/${p.id}`, label: "See the analysis", icon: Aperture },
+      ];
+  const look = "glass-ios grid size-10 place-items-center rounded-full text-soft transition-colors hover:bg-white/[0.12] hover:text-ink";
   return (
-    <div className="relative flex min-h-56 flex-col justify-between rounded-xl lg:min-h-0">
-      {last ? (
-        <Link to={`/results/${last.id}`} className="glass mx-auto inline-flex max-w-full items-center gap-2.5 rounded-full py-1.5 pr-4 pl-1.5 text-sm hover:bg-white/[0.1]">
-          <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-white">Latest</span>
-          <span className="truncate" title={last.image_name}>{last.image_name}</span>
-          <span className="shrink-0 text-faint">{ago(last.created_at)}</span>
-        </Link>
-      ) : <span />}
-      {tools.length > 0 && (
-        <nav aria-label="Latest result" className="mx-auto mt-6 flex gap-2">
-          {tools.map(({ to, href, label, icon: Icon }) => {
-            const look = "glass grid size-11 place-items-center rounded-full text-soft transition-colors hover:bg-white/[0.12] hover:text-ink";
-            return href
-              ? <a key={label} href={href} download aria-label={label} title={label} className={look}><Icon size={18} strokeWidth={1.5} aria-hidden /></a>
-              : <Link key={label} to={to!} aria-label={label} title={label} className={look}><Icon size={18} strokeWidth={1.5} aria-hidden /></Link>;
-          })}
+    <section aria-label="Latest photo" className="glass flex min-w-0 flex-col rounded-2xl p-2.5">
+      <Viewer key={p.id} cover width={p.width} height={p.height} src={urls.photo(p.id)} after={done ? urls.result(done.id) : undefined}
+        alt={done ? "Original photo" : p.name} afterAlt="Processed photo" view={view} onView={setView}
+        className="h-[min(56vh,80vw)] min-h-72 lg:h-auto lg:min-h-[440px] lg:flex-1" label={done ? undefined : "Not processed yet"} />
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-2.5 pt-3.5 pb-1.5">
+        <div className="min-w-0 flex-1 basis-56">
+          <p className="flex items-center gap-2.5">
+            {done && <span className="glass-tint shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium">Latest</span>}
+            <span className="truncate font-medium" title={p.name}>{p.name}</span>
+          </p>
+          <p className="readout mt-1 truncate text-[13px] text-faint">
+            {CAMERAS[p.camera_type].split(" ")[0]} · {p.width}×{p.height} · {p.format}, {p.bit_depth}-bit · {ago(done?.created_at ?? p.created_at)}
+          </p>
+        </div>
+        <nav aria-label={done ? "Latest result" : "This photo"} className="flex gap-1.5">
+          {tools.map(({ to, href, label, icon: Icon }) => href
+            ? <a key={label} href={href} download aria-label={label} title={label} className={look}><Icon size={17} strokeWidth={1.5} aria-hidden /></a>
+            : <Link key={label} to={to!} aria-label={label} title={label} className={look}><Icon size={17} strokeWidth={1.5} aria-hidden /></Link>)}
         </nav>
-      )}
-    </div>
+      </div>
+    </section>
   );
 }
 
@@ -180,9 +163,9 @@ function QualityReport({ last, job, byDay, loading }: { last?: HistoryItem; job?
           <div className="mt-3 h-32">
             <ResponsiveContainer>
               <LineChart data={week} margin={{ top: 8, right: 6, left: 6, bottom: 0 }}>
-                <XAxis dataKey="day" stroke="#6f7a93" fontSize={11} tickLine={false} axisLine={false} />
-                <Tooltip contentStyle={{ background: "rgba(10,14,28,0.94)", border: "1px solid rgba(163,189,255,0.16)", borderRadius: 12, color: "#f4f6fb", fontSize: 13 }} formatter={(v) => [v, "Runs"]} />
-                <Line dataKey="runs" type="monotone" stroke="#3170ff" strokeWidth={2} dot={{ r: 3, fill: "#04060c", stroke: "#a3bdff", strokeWidth: 2 }} isAnimationActive={false} />
+                <XAxis dataKey="day" stroke="#8193a6" fontSize={11} tickLine={false} axisLine={false} />
+                <Tooltip contentStyle={{ background: "rgba(12,18,27,0.94)", border: "1px solid rgba(165,214,255,0.16)", borderRadius: 12, color: "#f1f7fb", fontSize: 13 }} formatter={(v) => [v, "Runs"]} />
+                <Line dataKey="runs" type="monotone" stroke="#38bdf8" strokeWidth={2} dot={{ r: 3, fill: "#05070b", stroke: "#a5f3fc", strokeWidth: 2 }} isAnimationActive={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -205,17 +188,17 @@ function Dial({ value }: { value: number | null }) {
     <div className="relative mx-auto mt-3 aspect-square w-full max-w-[220px]">
       <svg viewBox="0 0 200 200" className="size-full" aria-hidden>
         <defs>
-          <radialGradient id="dial-glow"><stop offset="0%" stopColor="#3170ff" stopOpacity="0.35" /><stop offset="100%" stopColor="#3170ff" stopOpacity="0" /></radialGradient>
+          <radialGradient id="dial-glow"><stop offset="0%" stopColor="#38bdf8" stopOpacity="0.35" /><stop offset="100%" stopColor="#38bdf8" stopOpacity="0" /></radialGradient>
         </defs>
         <circle cx="100" cy="100" r="70" fill="url(#dial-glow)" />
-        <circle cx="100" cy="100" r="66" fill="none" stroke="rgb(163 189 255 / 0.12)" strokeWidth="1" />
+        <circle cx="100" cy="100" r="66" fill="none" stroke="rgb(165 214 255 / 0.12)" strokeWidth="1" />
         {Array.from({ length: n }, (_, i) => {
           const a = (i / n) * Math.PI * 2 - Math.PI / 2;
           const long = i % 5 === 0;
           const r1 = long ? 78 : 81, r2 = 92;
           const on = i < lit;
           return <line key={i} x1={100 + r1 * Math.cos(a)} y1={100 + r1 * Math.sin(a)} x2={100 + r2 * Math.cos(a)} y2={100 + r2 * Math.sin(a)}
-            stroke={on ? "#3170ff" : "rgb(163 189 255 / 0.16)"} strokeOpacity={on ? 0.5 + (0.5 * i) / n : 1} strokeWidth={long ? 2.4 : 1.6} strokeLinecap="round" />;
+            stroke={on ? "#38bdf8" : "rgb(165 214 255 / 0.16)"} strokeOpacity={on ? 0.5 + (0.5 * i) / n : 1} strokeWidth={long ? 2.4 : 1.6} strokeLinecap="round" />;
         })}
       </svg>
       <div className="absolute inset-0 grid place-content-center text-center">

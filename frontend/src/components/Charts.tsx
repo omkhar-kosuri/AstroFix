@@ -1,11 +1,11 @@
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, LabelList, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-const CHANNEL: Record<string, string> = { red: "#e0614f", green: "#3f9d6b", blue: "#4f86e8", mono: "#a9b3c9" };
-const AXIS = { stroke: "#6f7a93", fontSize: 12, tickLine: false } as const;
+const CHANNEL: Record<string, string> = { red: "#e0614f", green: "#3f9d6b", blue: "#4f86e8", mono: "#b4c3d1" };
+const AXIS = { stroke: "#8193a6", fontSize: 12, tickLine: false } as const;
 const TIP = {
-  contentStyle: { background: "rgba(10,14,28,0.94)", border: "1px solid rgba(163,189,255,0.16)", borderRadius: 12, color: "#f4f6fb", fontSize: 13 },
-  labelStyle: { color: "#a9b3c9" },
-  itemStyle: { color: "#eef0f5" },
+  contentStyle: { background: "rgba(12,18,27,0.94)", border: "1px solid rgba(165,214,255,0.16)", borderRadius: 12, color: "#f1f7fb", fontSize: 13 },
+  labelStyle: { color: "#b4c3d1" },
+  itemStyle: { color: "#eef5fa" },
 };
 const name = (c: string) => c[0].toUpperCase() + c.slice(1);
 
@@ -21,7 +21,7 @@ export function Histogram({ data, channels }: { data: Record<string, number>[]; 
             <XAxis dataKey="level" type="number" domain={["dataMin", "dataMax"]} tickFormatter={(v) => `${+(v * 100).toFixed(1)}%`} {...AXIS} />
             <YAxis scale="log" domain={[1, "auto"]} tickFormatter={(v) => Intl.NumberFormat("en", { notation: "compact" }).format(v)} width={44} {...AXIS} axisLine={false} />
             <Tooltip {...TIP} labelFormatter={(v) => `Brightness ${(Number(v) * 100).toFixed(1)}%`} formatter={(v, n) => [Number(v).toLocaleString("en"), name(String(n))]} />
-            {channels.length > 1 && <Legend formatter={(v) => <span style={{ color: "#a9b3c9" }}>{name(v)}</span>} iconType="plainline" />}
+            {channels.length > 1 && <Legend formatter={(v) => <span style={{ color: "#b4c3d1" }}>{name(v)}</span>} iconType="plainline" />}
             {channels.map((c) => <Area key={c} dataKey={c} type="monotone" stroke={CHANNEL[c]} strokeWidth={2} fill={CHANNEL[c]} fillOpacity={channels.length > 1 ? 0 : 0.1} isAnimationActive={false} />)}
           </AreaChart>
         </ResponsiveContainer>
@@ -45,9 +45,9 @@ export function SkyProfile({ horizontal, vertical }: { horizontal: number[]; ver
             <XAxis dataKey="place" type="number" domain={[0, 100]} tickFormatter={(v) => `${v}%`} {...AXIS} />
             <YAxis domain={[0, "auto"]} tickFormatter={(v) => `${+Number(v).toFixed(1)}%`} width={48} {...AXIS} axisLine={false} />
             <Tooltip {...TIP} labelFormatter={(v) => `${Number(v).toFixed(0)}% across`} formatter={(v, k) => [`${Number(v).toFixed(2)}%`, label[String(k)]]} />
-            <Legend formatter={(v) => <span style={{ color: "#a9b3c9" }}>{label[v]}</span>} iconType="plainline" />
-            <Line dataKey="h" stroke="#3170ff" strokeWidth={2} dot={false} isAnimationActive={false} />
-            <Line dataKey="v" stroke="#6f7a93" strokeWidth={2} dot={false} isAnimationActive={false} />
+            <Legend formatter={(v) => <span style={{ color: "#b4c3d1" }}>{label[v]}</span>} iconType="plainline" />
+            <Line dataKey="h" stroke="#38bdf8" strokeWidth={2} dot={false} isAnimationActive={false} />
+            <Line dataKey="v" stroke="#8193a6" strokeWidth={2} dot={false} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
@@ -62,10 +62,10 @@ export function Bars({ data, unit }: { data: { name: string; value: number }[]; 
       <ResponsiveContainer>
         <BarChart data={data} layout="vertical" margin={{ left: 0, right: 40, top: 0, bottom: 0 }} barCategoryGap={8}>
           <XAxis type="number" hide domain={[0, "dataMax"]} />
-          <YAxis type="category" dataKey="name" width={126} tick={{ fill: "#a9b3c9", fontSize: 14 }} axisLine={false} tickLine={false} />
+          <YAxis type="category" dataKey="name" width={126} tick={{ fill: "#b4c3d1", fontSize: 14 }} axisLine={false} tickLine={false} />
           <Tooltip {...TIP} cursor={{ fill: "rgba(255,255,255,0.05)" }} formatter={(v) => [`${v} ${unit}`, ""]} separator="" />
-          <Bar dataKey="value" fill="#3170ff" radius={[0, 4, 4, 0]} barSize={14} isAnimationActive={false}>
-            <LabelList dataKey="value" position="right" fill="#f4f6fb" fontSize={13} />
+          <Bar dataKey="value" fill="#38bdf8" radius={[0, 4, 4, 0]} barSize={14} isAnimationActive={false}>
+            <LabelList dataKey="value" position="right" fill="#f1f7fb" fontSize={13} />
           </Bar>
         </BarChart>
       </ResponsiveContainer>

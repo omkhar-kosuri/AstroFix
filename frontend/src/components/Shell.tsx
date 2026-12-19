@@ -1,29 +1,52 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, History, LayoutDashboard, Plus, Upload } from "lucide-react";
-import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
+import { Check, History, LayoutDashboard, Plus, Search, Upload } from "lucide-react";
+import { createContext, type ReactNode, useContext, useEffect, useId, useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 
 import { api } from "../lib/api";
+import { openPalette, PALETTE_KEYS } from "./Palette";
 import { cx } from "./ui";
 
 export function Logo() {
   return (
     <Link to="/dashboard" aria-label="AstroFix AI dashboard" className="flex items-center gap-2.5 text-[18px] font-medium tracking-tight">
-      <span className="grid size-10 place-items-center rounded-[13px] bg-[linear-gradient(145deg,#5b8fff,#2458e6)] shadow-[0_8px_24px_-6px_rgb(49_112_255/0.8),inset_0_1px_0_rgb(255_255_255/0.35)]">
-        <Reticle className="size-6 text-white" />
+      <span className="grid size-10 place-items-center rounded-[13px] border border-white/15 bg-[linear-gradient(160deg,#13233a,#060a12)] shadow-[0_8px_24px_-8px_rgb(56_189_248/0.6),inset_0_1px_0.5px_rgb(255_255_255/0.35)]">
+        <PlanetMark className="size-8" />
       </span>
       <span className="hidden sm:inline">AstroFix<span className="text-ice"> AI</span></span>
     </Link>
   );
 }
 
-/** The signature mark: the thin ring AstroFix draws around every star it checks. */
-export function Reticle({ className }: { className?: string }) {
+/** The AstroFix mark: a ringed planet with two sparkles, in the site's ice blues. Drawn for AstroFix. */
+export function PlanetMark({ className }: { className?: string }) {
+  const id = useId();
   return (
-    <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" className={className} aria-hidden>
-      <circle cx="14" cy="14" r="8.25" />
-      <path d="M14 2.5v4.25M14 21.25v4.25M2.5 14h4.25M21.25 14h4.25" />
-      <circle cx="14" cy="14" r="1.75" fill="currentColor" stroke="none" />
+    <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden>
+      <defs>
+        <linearGradient id={`${id}p`} x1="0.15" y1="0.1" x2="0.85" y2="0.95">
+          <stop offset="0" stopColor="#cffafe" />
+          <stop offset="0.45" stopColor="#38bdf8" />
+          <stop offset="1" stopColor="#1d4ed8" />
+        </linearGradient>
+        <linearGradient id={`${id}r`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="1" stopColor="#a5f3fc" />
+        </linearGradient>
+      </defs>
+      <g transform="rotate(-20 23 26)">
+        <path d="M3.5 26A19.5 5.6 0 0 1 42.5 26" stroke="#7dd3fc" strokeOpacity="0.85" strokeWidth="2.6" strokeLinecap="round" />
+      </g>
+      <circle cx="23" cy="26" r="11.5" fill={`url(#${id}p)`} />
+      <path d="M15.6 22.4A9 9 0 0 1 22 16.9" stroke="#ffffff" strokeOpacity="0.75" strokeWidth="1.8" strokeLinecap="round" />
+      <g transform="rotate(-20 23 26)">
+        <path d="M3.5 26A19.5 5.6 0 0 0 42.5 26" stroke="#08111d" strokeWidth="5.4" />
+        <path d="M3.5 26A19.5 5.6 0 0 0 42.5 26" stroke={`url(#${id}r)`} strokeWidth="2.6" strokeLinecap="round" />
+      </g>
+      <path d="M40 4.6Q40 9 44.4 9Q40 9 40 13.4Q40 9 35.6 9Q40 9 40 4.6Z" fill="#e0f7ff" />
+      <path d="M8.5 37.4Q8.5 40 11.1 40Q8.5 40 8.5 42.6Q8.5 40 5.9 40Q8.5 40 8.5 37.4Z" fill="#a5f3fc" />
+      <circle cx="41.5" cy="37.5" r="1.3" fill="#7dd3fc" />
+      <circle cx="7.5" cy="13" r="1" fill="#a5f3fc" />
     </svg>
   );
 }
@@ -57,16 +80,16 @@ export function Backdrop({ url }: { url: string | null }) {
   }, [url]);
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-night">
-      <div className="absolute -top-[18%] -left-[12%] size-[55vmax] rounded-full bg-[radial-gradient(closest-side,rgb(49_112_255/0.32),transparent)] blur-2xl" />
-      <div className="absolute top-[38%] -right-[18%] size-[50vmax] rounded-full bg-[radial-gradient(closest-side,rgb(36_88_230/0.26),transparent)] blur-2xl" />
-      <div className="absolute -bottom-[30%] left-[25%] size-[45vmax] rounded-full bg-[radial-gradient(closest-side,rgb(163_189_255/0.08),transparent)] blur-2xl" />
+      <div className="absolute -top-[18%] -left-[12%] size-[55vmax] rounded-full bg-[radial-gradient(closest-side,rgb(56_189_248/0.32),transparent)] blur-2xl" />
+      <div className="absolute top-[38%] -right-[18%] size-[50vmax] rounded-full bg-[radial-gradient(closest-side,rgb(37_99_235/0.26),transparent)] blur-2xl" />
+      <div className="absolute -bottom-[30%] left-[25%] size-[45vmax] rounded-full bg-[radial-gradient(closest-side,rgb(165_214_255/0.08),transparent)] blur-2xl" />
       <div className="absolute inset-0 opacity-60 [background-image:radial-gradient(1px_1px_at_12%_22%,#fff_50%,transparent),radial-gradient(1px_1px_at_68%_14%,#cfdcff_50%,transparent),radial-gradient(1.5px_1.5px_at_84%_62%,#fff_50%,transparent),radial-gradient(1px_1px_at_32%_78%,#a3bdff_50%,transparent),radial-gradient(1px_1px_at_52%_44%,#fff_50%,transparent),radial-gradient(1px_1px_at_92%_88%,#cfdcff_50%,transparent),radial-gradient(1px_1px_at_6%_64%,#fff_50%,transparent)] [background-size:640px_640px]" />
       <AnimatePresence initial={false}>
         {shown && (
           <motion.div key={shown} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0">
             <img src={shown} alt="" className="size-full scale-105 object-cover blur-[3px]" />
             {/* A dark veil of about 80%, so text on the panels stays readable over any photo. */}
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(4_6_12/0.86),rgb(6_10_24/0.78)_45%,rgb(4_6_12/0.9))]" />
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(5_7_11/0.86),rgb(8_12_19/0.78)_45%,rgb(5_7_11/0.9))]" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -101,7 +124,7 @@ function ServerStatus() {
     return () => { live = false; clearInterval(id); };
   }, []);
   return (
-    <span role="status" className="glass hidden h-10 items-center gap-2.5 rounded-full px-4 text-sm md:inline-flex"
+    <span role="status" className="glass-ios hidden h-10 items-center gap-2.5 rounded-full px-4 text-sm md:inline-flex"
       title={state?.ok === false ? "The processing server is not reachable" : "The processing server is running"}>
       <span className="relative flex size-2">
         {state?.ok && <span className="absolute inset-0 animate-ping rounded-full bg-clear/60" />}
@@ -124,19 +147,23 @@ export function Shell() {
           <div className="wrap flex h-20 items-center justify-between gap-4">
             <Logo />
             {/* A floating bar at the bottom on phones, within thumb reach; a pill in the header on larger screens. */}
-            <nav aria-label="Main" className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex justify-around rounded-full p-1.5 sm:static sm:inset-auto sm:gap-1">
+            <nav aria-label="Main" className="glass-ios fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex justify-around rounded-full p-1.5 sm:static sm:inset-auto sm:gap-1">
               {LINKS.map(({ to, label, icon: Icon }) => (
                 <NavLink key={to} to={to} className={({ isActive }) => cx(
                   "flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors sm:min-h-9 sm:flex-none",
-                  isActive ? "bg-accent/90 text-white shadow-[0_0_20px_-4px_rgb(49_112_255/0.9)]" : "text-soft hover:text-ink")}>
+                  isActive ? "glass-thumb" : "text-soft hover:text-ink")}>
                   <Icon size={17} strokeWidth={1.5} aria-hidden className="sm:hidden" /> {label}
                 </NavLink>
               ))}
             </nav>
             <div className="flex items-center gap-2">
+              <button type="button" onClick={openPalette} aria-label={`Quick search (${PALETTE_KEYS})`} title={`Quick search (${PALETTE_KEYS})`}
+                className="glass-ios grid size-10 place-items-center rounded-full text-soft transition-colors hover:bg-white/10 hover:text-ink lg:flex lg:w-auto lg:gap-2 lg:px-3.5">
+                <Search size={17} strokeWidth={1.75} aria-hidden /><kbd className="readout hidden text-xs text-faint lg:inline">{PALETTE_KEYS}</kbd>
+              </button>
               <ServerStatus />
               <Link to="/upload" aria-label="Upload a photo" title="Upload a photo"
-                className="grid size-10 place-items-center rounded-full bg-accent text-white shadow-[0_0_24px_-4px_rgb(49_112_255/0.7)] hover:bg-[#4d85ff]">
+                className="glass-tint grid size-10 place-items-center rounded-full transition-[filter] hover:brightness-110">
                 <Plus size={19} strokeWidth={2} aria-hidden />
               </Link>
             </div>
@@ -171,12 +198,12 @@ export function StageHead({ current, imageId, jobId, name, actions }: { current:
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>
       <nav aria-label="Steps for this photo" className="mt-5">
-        <ol className="glass inline-flex max-w-full flex-wrap items-center gap-1 rounded-full p-1.5">
+        <ol className="glass-ios inline-flex max-w-full flex-wrap items-center gap-1 rounded-full p-1.5">
           {stages.map((s, i) => {
             const state = i === at ? "current" : i < at ? "done" : s.to ? "open" : "locked";
             const mark = (
               <span className={cx("readout grid size-6 shrink-0 place-items-center rounded-full border text-xs",
-                state === "current" ? "border-accent bg-accent text-white shadow-[0_0_14px_rgb(49_112_255/0.7)]" : state === "done" ? "border-clear/50 text-clear" : "border-line text-faint")}>
+                state === "current" ? "glass-tint" : state === "done" ? "border-clear/50 text-clear" : "border-line text-faint")}>
                 {state === "done" ? <Check size={13} strokeWidth={2} aria-hidden /> : i + 1}
               </span>
             );

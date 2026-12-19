@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 
+import { Palette } from "./components/Palette";
 import { Shell } from "./components/Shell";
 import { EmptyState, LinkButton, Loading } from "./components/ui";
 import Landing from "./pages/Landing";
@@ -19,6 +20,8 @@ export default function App() {
     window.scrollTo(0, 0); // newer browsers return a promise here, which an effect must not
   }, [pathname]);
   return (
+    <>
+    <Palette />
     <Suspense fallback={<Loading label="Opening" />}>
       <Routes>
         <Route path="/" element={<Landing />} />
@@ -41,5 +44,6 @@ export default function App() {
         </Route>
       </Routes>
     </Suspense>
+    </>
   );
 }

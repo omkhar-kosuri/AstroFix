@@ -1,6 +1,6 @@
-import { motion } from "framer-motion";
-import { ArrowRight, Camera, ChevronRight, Smartphone, Telescope, TriangleAlert } from "lucide-react";
-import { useState } from "react";
+import { motion, useInView } from "framer-motion";
+import { ArrowRight, Camera, ChevronDown, ChevronRight, Rotate3d, Smartphone, Telescope, TriangleAlert } from "lucide-react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { Backdrop, Logo } from "../components/Shell";
@@ -38,7 +38,10 @@ const PIPELINE = [
   { id: "verify", name: "Verify", text: "Matches every source before and after, and reports any that appeared or vanished.", from: "Hubble photo", alt: "The cleaned photo with a ring round each source found in both versions" },
 ];
 
-const SERIF_H2 = "font-serif text-[clamp(2.4rem,4.4vw,3.6rem)] leading-[1.02] font-normal tracking-[-0.01em]";
+const H2 = "font-display text-[clamp(2.2rem,4vw,3.25rem)] leading-[1.05] font-medium tracking-[-0.035em]";
+
+// three.js is large, so the galaxy loads in its own file after the page itself.
+const Galaxy = lazy(() => import("../components/Galaxy"));
 
 export default function Landing() {
   useTitle("");
@@ -50,9 +53,9 @@ export default function Landing() {
     <div className="relative isolate overflow-x-clip">
       <Backdrop url={null} />
       <div className="relative">
-        <header className="wrap flex h-20 items-center justify-between gap-4">
+        <header className="wrap relative z-10 flex h-20 items-center justify-between gap-4">
           <Logo />
-          <nav aria-label="Main" className="glass flex items-center gap-1 rounded-full p-1.5 sm:gap-1">
+          <nav aria-label="Main" className="glass-ios flex items-center gap-1 rounded-full p-1.5 sm:gap-1">
             <a href="#how" className="hidden rounded-full px-3.5 py-1.5 text-[15px] font-medium text-soft hover:text-ink md:block">How it works</a>
             <a href="#accuracy" className="hidden rounded-full px-3.5 py-1.5 text-[15px] font-medium text-soft hover:text-ink md:block">Accuracy</a>
             <Link to="/history" className="hidden rounded-full px-3.5 py-1.5 text-[15px] font-medium text-soft hover:text-ink sm:block">History</Link>
@@ -65,7 +68,7 @@ export default function Landing() {
 
           <section id="how" className="scroll-mt-6 py-20">
             <div className="wrap">
-              <h2 className={SERIF_H2}>From upload to finished photo</h2>
+              <h2 className={H2}>From upload to finished photo</h2>
               <ol className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
                 {FLOW.map(([t, b], i) => (
                   <li key={t} className="border-t border-edge pt-5">
@@ -80,13 +83,13 @@ export default function Landing() {
           <section id="features" className="scroll-mt-6 py-20">
             <div className="wrap">
               <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
-                <h2 className={SERIF_H2}>What it fixes</h2>
+                <h2 className={H2}>What it fixes</h2>
                 <p className="max-w-[52ch] text-[17px] text-soft">Use one correction or all of them. They always run in this order: calibration first, noise last, then the check.</p>
               </div>
               <ol aria-label="The corrections, in the order they run" className="mt-10 grid snap-x grid-flow-col auto-cols-[minmax(11.5rem,1fr)] gap-3 overflow-x-auto pb-3">
                 {PIPELINE.map((p, i) => (
                   <li key={p.id} className="relative snap-start">
-                    <figure className="glass h-full overflow-hidden rounded-xl">
+                    <figure data-tilt className="glass h-full overflow-hidden rounded-xl">
                       <Split id={p.id} alt={p.alt} />
                       <figcaption className="p-4">
                         <h3 className="text-lg">{p.name}</h3>
@@ -112,7 +115,7 @@ export default function Landing() {
           <section id="accuracy" className="scroll-mt-6 py-20">
             <div className="wrap grid items-start gap-x-14 gap-y-10 lg:grid-cols-[1fr_1.15fr]">
               <div>
-                <h2 className={SERIF_H2}>Built not to invent stars</h2>
+                <h2 className={H2}>Built not to invent stars</h2>
                 <p className="mt-5 max-w-[52ch] text-lg text-soft">A prettier photo with a star that was never there is worse than a noisy one. Noise reduction cannot move a pixel by more than three times the measured noise, and if a star appears or fades, its original pixels are put back.</p>
                 {proof && (
                   <p className="mt-9 border-l-2 border-clear pl-5">
@@ -126,7 +129,7 @@ export default function Landing() {
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-[1fr_1fr]">
                 {proof && <Report run={proof} />}
-                <figure className="glass overflow-hidden rounded-xl">
+                <figure data-tilt="4" className="glass overflow-hidden rounded-xl">
                   <img src="/demo/hubble_changes.jpg" alt="Map of local changes in the Hubble demonstration: dark everywhere except one thin line where the satellite trail was removed" loading="lazy" className="aspect-[1000/872] w-full object-cover" />
                   <figcaption className="p-4">
                     <h3 className="text-base">Where it changed</h3>
@@ -138,11 +141,11 @@ export default function Landing() {
           </section>
 
           <section className="wrap grid items-center gap-x-14 gap-y-8 py-20 lg:grid-cols-2">
-            <div className="overflow-hidden rounded-xl border border-edge">
+            <div data-tilt="4" className="overflow-hidden rounded-xl border border-edge">
               <img src="/demo/hubble_after.jpg" alt="The Hubble demonstration photo after cleaning" loading="lazy" className="aspect-[16/10] w-full object-cover" />
             </div>
             <div>
-              <h2 className={SERIF_H2}>See what is hiding in your photo</h2>
+              <h2 className={H2}>See what is hiding in your photo</h2>
               <p className="mt-4 mb-8 max-w-[46ch] text-lg text-soft">Upload one photo and press Auto Enhance. Your original file is kept exactly as it was.</p>
               <div className="flex flex-wrap gap-3">
                 <LinkButton to="/upload" look="accent">Upload a photo <ArrowRight size={18} aria-hidden /></LinkButton>
@@ -174,36 +177,56 @@ function Hero({ data }: { data?: Demo }) {
   const [view, setView] = useState(FIT);
   const [first, setFirst] = useState(true); // the divider sweeps once, on the first photo only
   const covered = useSplashOpen();
+  const box = useRef<HTMLDivElement>(null);
+  const seen = useInView(box, { once: true, amount: 0.5 }); // sweep once the slider is actually on screen
   const run = data && (data[demo].methods.dncnn ?? data[demo].methods.starlet);
   const d = DEMOS[demo];
 
   return (
-    <section className="wrap pt-10 pb-20 md:pt-16">
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} className="grid items-end gap-x-12 gap-y-6 lg:grid-cols-[1.55fr_1fr]">
-        <h1 className="font-serif text-[clamp(3rem,6.6vw,5.75rem)] leading-[0.98] font-normal tracking-[-0.015em]">
-          Clean the noise. <br /><em className="bg-[linear-gradient(90deg,#a3bdff,#3170ff)] bg-clip-text pr-2 text-transparent">Preserve the universe.</em>
-        </h1>
-        <div>
-          <p className="max-w-[46ch] text-lg text-soft">AstroFix AI cleans and calibrates your night-sky photos, then checks the result star by star to show that nothing was made up.</p>
-          <div className="mt-6 flex flex-wrap gap-3">
+    <>
+    {/* The opening view: the headline over an interactive 3D galaxy. The text lets drags through to the galaxy; its buttons do not. */}
+    <section className="relative">
+      <div aria-hidden className="absolute inset-x-0 -top-20 bottom-0 z-0 [mask-image:linear-gradient(180deg,#000_75%,transparent)]">
+        <Suspense fallback={null}>
+          <Galaxy paused={covered} className="absolute top-0 left-1/2 h-full w-screen -translate-x-1/2 opacity-70 sm:opacity-100" />
+        </Suspense>
+      </div>
+      <div className="wrap pointer-events-none relative flex min-h-[calc(100svh-5rem)] flex-col justify-center py-12">
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }} className="max-w-[40rem] [text-shadow:0_2px_24px_rgb(5_7_11/0.85)]">
+          <h1 className="font-display text-[clamp(2.9rem,6.2vw,5.4rem)] leading-[1] font-medium tracking-[-0.045em]">
+            Clean the noise. <br /><em className="bg-[linear-gradient(90deg,#e0f7ff,#7dd3fc_40%,#38bdf8_70%,#3b82f6)] bg-clip-text pr-2 not-italic text-transparent [text-shadow:none]">Preserve the universe.</em>
+          </h1>
+          <p className="mt-6 max-w-[44ch] text-lg text-soft sm:text-xl">AstroFix AI cleans and calibrates your night-sky photos, then checks the result star by star to show that nothing was made up.</p>
+          <div className="pointer-events-auto mt-8 flex flex-wrap gap-3">
             <LinkButton to="/upload" look="accent">Upload a photo <ArrowRight size={18} aria-hidden /></LinkButton>
             <LinkButton to="/upload#samples" look="secondary">Try a sample</LinkButton>
           </div>
-        </div>
-      </motion.div>
+        </motion.div>
+        <a href="#demo" className="glass-ios pointer-events-auto absolute bottom-6 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2 text-sm text-soft transition-colors hover:bg-white/10 hover:text-ink">
+          See the difference <ChevronDown size={16} aria-hidden />
+        </a>
+        <p className="absolute right-[clamp(1rem,4vw,2.75rem)] bottom-8 hidden items-center gap-2 text-sm text-faint lg:flex">
+          <Rotate3d size={16} strokeWidth={1.5} aria-hidden /> Drag the galaxy to spin it
+        </p>
+      </div>
+    </section>
 
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.06, ease: [0.22, 1, 0.36, 1] }} className="mt-12">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+    {/* The demonstration: its own section, so the first screen is only the headline and the galaxy. */}
+    <section id="demo" className="wrap scroll-mt-6 pt-16 pb-20">
+      <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-4">
+        <h2 className={H2}>See the difference</h2>
+        <p className="max-w-[50ch] text-[17px] text-soft">Three demonstration photos, before and after cleaning. Drag the handle to compare<span className="hidden md:inline">; hold Space for the original, or press F for full screen</span>.</p>
+      </div>
+      <motion.div ref={box} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="glass mt-8 rounded-2xl p-2.5 shadow-[0_40px_120px_-40px_rgb(56_189_248/0.45)] sm:p-3">
+        <div className="px-1 pt-0.5 pb-3">
           <Segments label="Demonstration photo" value={demo} onChange={(v) => { setDemo(v); setView(FIT); setFirst(false); }} options={(Object.keys(DEMOS) as DemoName[]).map((k) => ({ value: k, label: DEMOS[k].tab }))} />
-          <p className="text-[15px] text-soft">Drag the handle to compare</p>
         </div>
-        <div className="overflow-hidden rounded-xl border border-edge shadow-[0_40px_120px_-40px_rgb(49_112_255/0.55)]">
-          <Viewer key={demo} cover intro={first && !covered} width={d.w} height={d.h} src={`/demo/${demo}_before.jpg`} after={`/demo/${demo}_after.jpg`} alt="Before processing" view={view} onView={setView} className="h-[min(60vh,96vw)] rounded-none border-0 sm:h-[clamp(19rem,64vh,44rem)]" />
-        </div>
-        <div className="mt-4 grid gap-x-10 gap-y-4 md:grid-cols-[1.2fr_1fr]">
-          <p className="max-w-[62ch] text-[16px] text-soft">{d.note}</p>
+        <Viewer key={demo} cover intro={first && !covered && seen} width={d.w} height={d.h} src={`/demo/${demo}_before.jpg`} after={`/demo/${demo}_after.jpg`} alt="Before processing" view={view} onView={setView} className="h-[min(58vh,96vw)] sm:h-[clamp(19rem,62vh,42rem)]" />
+        <div className="grid gap-x-10 gap-y-4 px-2 pt-4 pb-2 md:grid-cols-[1.2fr_1fr] md:items-center">
+          <p className="max-w-[62ch] text-[15px] text-soft">{d.note}</p>
           {run && (
-            <dl className="glass grid grid-cols-3 gap-2 rounded-xl p-4">
+            <dl className="grid grid-cols-3 gap-2 md:border-l md:border-line md:pl-6">
               <Figure label="Closeness to the true picture">{run.before.psnr_db?.toFixed(1)}<span className="text-faint"> to </span>{run.after.psnr_db?.toFixed(1)} dB</Figure>
               <Figure label="Sources kept">{run.stars.matched_percent?.toFixed(1)}%</Figure>
               <Figure label="New sources">{run.stars.new}</Figure>
@@ -212,6 +235,7 @@ function Hero({ data }: { data?: Demo }) {
         </div>
       </motion.div>
     </section>
+    </>
   );
 }
 
@@ -240,7 +264,7 @@ function Report({ run }: { run: DemoRun }) {
     ["Put back by the safeguard", run.guard ? count(run.guard.stars_restored + run.guard.new_sources_reverted) : "None"],
   ];
   return (
-    <figure className="glass rounded-xl p-5">
+    <figure data-tilt="4" className="glass rounded-xl p-5">
       <figcaption className="mb-3 flex items-center justify-between gap-2">
         <h3 className="text-base">Integrity report</h3>
         <span className="text-sm text-faint">Hubble demonstration</span>

@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 
-import { checkServer, Reticle } from "./Shell";
+import { checkServer, PlanetMark } from "./Shell";
 
 // Kept in memory only: a reload shows the opening screen again (good for demos),
 // but moving around inside the app and returning to "/" does not.
@@ -59,8 +59,8 @@ export function Splash({ children }: { children: React.ReactNode }) {
             className="fixed inset-0 z-50 grid place-items-center overflow-hidden bg-night"
           >
             <div aria-hidden className="pointer-events-none absolute inset-0">
-              <div className="absolute -top-[20%] -left-[10%] size-[60vmax] rounded-full bg-[radial-gradient(closest-side,rgb(49_112_255/0.34),transparent)] blur-2xl" />
-              <div className="absolute -right-[18%] -bottom-[25%] size-[55vmax] rounded-full bg-[radial-gradient(closest-side,rgb(36_88_230/0.28),transparent)] blur-2xl" />
+              <div className="absolute -top-[20%] -left-[10%] size-[60vmax] rounded-full bg-[radial-gradient(closest-side,rgb(56_189_248/0.34),transparent)] blur-2xl" />
+              <div className="absolute -right-[18%] -bottom-[25%] size-[55vmax] rounded-full bg-[radial-gradient(closest-side,rgb(37_99_235/0.28),transparent)] blur-2xl" />
               <div className="absolute inset-0 opacity-70 [background-image:radial-gradient(1px_1px_at_12%_22%,#fff_50%,transparent),radial-gradient(1px_1px_at_68%_14%,#cfdcff_50%,transparent),radial-gradient(1.5px_1.5px_at_84%_62%,#fff_50%,transparent),radial-gradient(1px_1px_at_32%_78%,#a3bdff_50%,transparent),radial-gradient(1px_1px_at_52%_44%,#fff_50%,transparent),radial-gradient(1px_1px_at_92%_88%,#cfdcff_50%,transparent),radial-gradient(1px_1px_at_6%_64%,#fff_50%,transparent)] [background-size:640px_640px]" />
             </div>
 
@@ -69,9 +69,9 @@ export function Splash({ children }: { children: React.ReactNode }) {
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.8, ease: EASE }}
-                className="relative grid size-28 place-items-center rounded-[34px] bg-[linear-gradient(145deg,#5b8fff,#2458e6)] shadow-[0_20px_70px_-10px_rgb(49_112_255/0.9),inset_0_1px_0_rgb(255_255_255/0.4)] sm:size-32"
+                className="relative grid size-28 place-items-center rounded-[34px] border border-white/15 bg-[linear-gradient(160deg,#13233a,#060a12)] shadow-[0_20px_70px_-12px_rgb(56_189_248/0.7),inset_0_1px_0.5px_rgb(255_255_255/0.4)] sm:size-32"
               >
-                <Reticle className="size-14 text-white sm:size-16" />
+                <PlanetMark className="size-20 sm:size-24" />
                 <motion.span
                   aria-hidden
                   initial={{ opacity: 0.6, scale: 1 }}
@@ -85,7 +85,7 @@ export function Splash({ children }: { children: React.ReactNode }) {
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.35, ease: EASE }}
-                className="mt-9 font-serif text-[clamp(3.25rem,10vw,7.5rem)] leading-none font-normal tracking-[-0.01em]"
+                className="mt-9 font-display text-[clamp(3rem,9vw,6.5rem)] leading-none font-medium tracking-[-0.045em]"
               >
                 AstroFix<span className="text-ice"> AI</span>
               </motion.h1>
@@ -106,7 +106,7 @@ export function Splash({ children }: { children: React.ReactNode }) {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.95, ease: EASE }}
-                className="group mt-12 inline-flex min-h-12 items-center gap-2.5 rounded-full bg-accent px-8 text-[17px] font-medium text-white shadow-[0_14px_40px_-10px_rgb(49_112_255/0.9)] transition-transform hover:-translate-y-0.5 active:translate-y-0"
+                className="group mt-12 inline-flex min-h-12 items-center gap-2.5 rounded-full glass-tint px-8 text-[17px] font-medium transition-transform hover:-translate-y-0.5 active:translate-y-0"
               >
                 Explore
                 <ArrowRight size={18} aria-hidden className="transition-transform group-hover:translate-x-1" />
