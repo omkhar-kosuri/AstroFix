@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AstroFix AI – Demo Day guide</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1b1f2a; font-size: 9.9pt; line-height: 1.38; margin: 0; }
+  header { border-bottom: 3px solid #3170ff; padding-bottom: 7px; margin-bottom: 9px; }
+  h1 { font-size: 19pt; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: #555d70; margin-top: 2px; }
+  .meta { color: #555d70; font-size: 9pt; margin-top: 5px; }
+  h2 { font-size: 12.5pt; color: #1f4fd1; margin: 11px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #d9dfee; break-after: avoid; }
+  h2 .time { float: right; font-size: 9.5pt; font-weight: 400; color: #555d70; padding-top: 3px; }
+  b { font-weight: 600; }
+  a { color: #1f4fd1; text-decoration: none; }
+  code, .key { font-family: Consolas, "Courier New", monospace; font-size: 9.4pt; background: #eef2fb; border-radius: 3px; padding: 0 4px; }
+  .page { break-before: page; }
+
+  ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 0 0 5px 34px; break-inside: avoid; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 23px; height: 23px; border-radius: 50%; background: #3170ff; color: #fff; font-weight: 600; font-size: 10pt; text-align: center; line-height: 23px; }
+  ol.steps > li > b:first-child { font-size: 10.8pt; }
+  .why { color: #555d70; font-size: 9.4pt; }
+  .screen { background: #0b111b; color: #d6e4ff; font-family: Consolas, "Courier New", monospace; font-size: 8.9pt; border-radius: 4px; padding: 5px 8px; margin: 3px 0 1px; white-space: pre-wrap; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 9.2pt; line-height: 1.32; }
+  th { text-align: left; background: #eef2fb; color: #1f4fd1; font-weight: 600; padding: 4px 7px; }
+  td { padding: 3.5px 7px; border-bottom: 1px solid #e3e8f3; vertical-align: top; }
+  tr { break-inside: avoid; }
+  td:first-child { width: 37%; }
+  td:last-child code { white-space: nowrap; }
+
+  .box { background: #f2f5fc; border-left: 3px solid #3170ff; padding: 6px 10px; margin: 7px 0; font-size: 9.6pt; break-inside: avoid; }
+  .box.warn { background: #fff6e8; border-left-color: #e08a00; }
+  ul.tight { margin: 4px 0 0; padding-left: 18px; }
+  ul.tight li { margin-bottom: 2px; }
+
+  .demo { border: 1px solid #d9dfee; border-radius: 6px; padding: 7px 11px 8px; margin: 0 0 8px; break-inside: avoid; }
+  .demo h3 { font-size: 11pt; margin: 0 0 3px; display: flex; justify-content: space-between; }
+  .demo h3 span { font-weight: 400; color: #555d70; font-size: 9.4pt; }
+  .do { margin: 3px 0; }
+  .do::before { content: "DO  "; font-weight: 700; color: #1f4fd1; font-size: 8.4pt; letter-spacing: 0.06em; }
+  .say { margin: 4px 0 2px; padding-left: 9px; border-left: 3px solid #9db8ff; font-style: italic; color: #262c3b; }
+  .say::before { content: "SAY  "; font-style: normal; font-weight: 700; color: #1f4fd1; font-size: 8.4pt; letter-spacing: 0.06em; }
+  .q { margin: 0 0 6px; break-inside: avoid; }
+  .q b { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>AstroFix AI – Demo Day guide</h1>
+  <div class="sub">How to start AstroFix on your laptop, and the demo step by step: what to click and what to say.</div>
+  <div class="meta">Cosmothon Demo Day, Sunday 20 December 2026 · Live site: <a href="https://astrofix-ai.vercel.app">astrofix-ai.vercel.app</a> · Code: <a href="https://github.com/omkhar-kosuri/AstroFix">github.com/omkhar-kosuri/AstroFix</a></div>
+</header>
+
+<div class="box">
+  <b>Before you leave home:</b> charge the laptop and your phone fully and take both chargers. Make sure your phone has mobile data left: its hotspot is what connects the website to your laptop.
+</div>
+
+<h2>Part 1. Start AstroFix after turning on the laptop <span class="time">about 3 minutes</span></h2>
+<ol class="steps">
+  <li><b>Connect the laptop to your phone's hotspot.</b> Turn on the hotspot on your phone, then pick it in the laptop's Wi-Fi list. <b>Unplug the college Ethernet cable.</b><br>
+    <span class="why">Why: the college network (Wi-Fi and Ethernet) blocks the Cloudflare tunnel that links the website to your laptop.</span></li>
+  <li><b>Start the public server.</b> Open the folder <code>C:\Projects\AstroFix</code> and double-click <code>start-public.bat</code>. A black window called <b>AstroFix public server</b> opens. Wait about 2 minutes, until it says:
+    <div class="screen">AstroFix is live at https://astrofix-ai.vercel.app (backend https://….trycloudflare.com).
+Keep this window open. Press Ctrl+C to stop.</div></li>
+  <li><b>Start the offline backup.</b> In the same folder, double-click <code>start-offline.bat</code>. Wait until it says <code>AstroFix is running on this PC at http://127.0.0.1:4173</code>. It opens in your browser. This copy works with no internet, but only on your laptop.<br>
+    <span class="why">Always start <code>start-public.bat</code> first, then <code>start-offline.bat</code>. In that order they share one backend.</span></li>
+  <li><b>Check the live site.</b> Open <a href="https://astrofix-ai.vercel.app/dashboard">astrofix-ai.vercel.app/dashboard</a> in a full-size browser window. The top of the page must say <b>Server online</b>.</li>
+  <li><b>Tell your teammates:</b> their laptops must also use a phone hotspot or mobile data, <b>not</b> the college Wi-Fi. Then they reload <b>astrofix-ai.vercel.app</b>. (<code>127.0.0.1</code> only works on your own laptop.)</li>
+  <li><b>Leave both black windows open all day.</b> Keep the charger in, and don't let the laptop sleep or close the lid: closing the <b>AstroFix public server</b> window takes the live site down.</li>
+</ol>
+
+<h2>If something goes wrong</h2>
+<table>
+  <tr><th>What you see</th><th>What to do</th></tr>
+  <tr><td>The public window shows <code>cloudflared stopped</code> or <code>Restarting in 20 seconds</code> again and again</td><td>The laptop is on the college network. Switch the Wi-Fi to your phone's hotspot and unplug Ethernet. The window tries again by itself every 20 seconds.</td></tr>
+  <tr><td><code>AstroFix is already running in another window on port 8000. Nothing to do</code></td><td>The offline window was started first. Close the <b>AstroFix offline</b> window, double-click <code>start-public.bat</code> and wait for "live", then start <code>start-offline.bat</code> again.</td></tr>
+  <tr><td>The website says <b>Server offline</b></td><td>Check the <b>AstroFix public server</b> window is still open and the laptop is on the hotspot. If the window is gone, double-click <code>start-public.bat</code>, wait 2 minutes, then reload the page.</td></tr>
+  <tr><td>It works on your laptop but a teammate sees <b>Server offline</b></td><td>They are on the college Wi-Fi, or they opened <code>127.0.0.1</code>. They switch to a phone hotspot and open <b>astrofix-ai.vercel.app</b>.</td></tr>
+  <tr><td>"This page did not load", or a blank page</td><td>Press <b>Reload</b>. The connection dropped for a moment. The site already tries one reload by itself.</td></tr>
+  <tr><td>Photos load slowly</td><td>The phone connection is slow. Wait a few seconds, or move the laptop closer to the phone.</td></tr>
+  <tr><td>No internet at all</td><td>Present from the offline copy on your laptop: <b>http://127.0.0.1:4173</b>. It works the same; only your laptop can open it.</td></tr>
+  <tr><td>Start everything again from scratch</td><td>Close both black windows. Double-click <code>start-public.bat</code>, wait for "live", then <code>start-offline.bat</code>.</td></tr>
+</table>
+
+<div class="page"></div>
+
+<h2>Part 2. 30 minutes before your slot</h2>
+<ul class="tight">
+  <li>Check <b>Server online</b> on <a href="https://astrofix-ai.vercel.app/dashboard">astrofix-ai.vercel.app/dashboard</a>.</li>
+  <li>Do one practice run of the Hubble sample (steps 2 to 5 below), so you know it works today.</li>
+  <li>Open these browser tabs, in this order, and close everything else:
+    <b>1</b> <a href="https://astrofix-ai.vercel.app">astrofix-ai.vercel.app</a> (main page) ·
+    <b>2</b> <a href="https://github.com/omkhar-kosuri/AstroFix/blob/main/REFERENCES.md">REFERENCES.md on GitHub</a> ·
+    <b>3</b> <b>http://127.0.0.1:4173</b> (backup, if the internet fails).</li>
+  <li>Zoom the browser to 110–125% so the text is easy to read. Turn on Do not disturb (Windows: Focus) so no pop-ups appear.</li>
+</ul>
+
+<h2>Part 3. The demo, step by step <span class="time">about 5 minutes</span></h2>
+<p style="margin:0 0 8px">The one idea to land: <b>AstroFix cleans a night-sky photo, then proves it didn't invent anything.</b></p>
+
+<div class="demo">
+  <h3>1. The problem and who it's for <span>40 s · main page</span></h3>
+  <p class="say">Night-sky photos are full of grain, city glow, satellite trails and dead pixels. Expert tools take months to learn, and generic AI enhancers can draw in stars that were never there. AstroFix is for beginners and students with a phone, a DSLR or a small telescope. It cleans the photo, then checks star by star that nothing was invented.</p>
+  <p class="do">Click <b>See the difference</b> and drag the before/after handle across the photo.</p>
+  <p class="say">This is a real Hubble photo. We damaged it on purpose, so we know exactly what the right answer is.</p>
+</div>
+
+<div class="demo">
+  <h3>2. Upload <span>15 s</span></h3>
+  <p class="do">Click <b>Try a sample</b>, then <b>Hubble Deep Field with added faults</b>.</p>
+  <p class="say">You can upload a phone JPEG, a camera RAW, a TIFF or a telescope FITS file. Here's a sample.</p>
+</div>
+
+<div class="demo">
+  <h3>3. Analysis <span>35 s</span></h3>
+  <p class="do">Point at the marked satellite trail and the measurements.</p>
+  <p class="say">Before changing anything, it measures the photo: noise level, background glow, satellite trails and hot pixels. It found this satellite trail and marked it, with how sure it is.</p>
+</div>
+
+<div class="demo">
+  <h3>4. Auto Enhance <span>40 s</span></h3>
+  <p class="do">Click <b>Auto Enhance</b>. Talk while it runs.</p>
+  <p class="say">It picks only the corrections this photo needs: hot pixels, the trail, the glow, then the noise. The noise step is a neural network we trained ourselves.</p>
+  <p class="do">When it finishes, drag the slider to show before and after.</p>
+</div>
+
+<div class="demo">
+  <h3>5. The proof <span>45 s · Results</span></h3>
+  <p class="do">Click <b>Results and download</b>. Point at <b>Stars kept</b>, then at <b>Places to check by eye</b>.</p>
+  <p class="say">This is the part no generic enhancer does. It finds every star in the original and checks it's still there afterwards, and that no new ones appeared. Anything it isn't sure about, it lists for you to check instead of hiding it. It's a consistency check, not scientific proof.</p>
+</div>
+
+<div class="demo">
+  <h3>6. Download <span>15 s</span></h3>
+  <p class="do">Click <b>Download photo</b>, then <b>Download report</b>.</p>
+  <p class="say">You get the cleaned photo and a report of exactly what changed. Your original file is never changed.</p>
+</div>
+
+<div class="demo">
+  <h3>7. How we built it <span>1 min · REFERENCES.md tab</span></h3>
+  <p class="say">The backend is Python with FastAPI. The astronomy uses Astropy, OpenCV and our own code for calibration, trail detection and star matching. Noise reduction is a DnCNN-style neural network from the Zhang et al. 2017 paper, built in PyTorch and trained on night skies we simulate, because simulation gives a perfect clean answer to learn from. The website is React on Vercel, and processing runs on our laptop through a secure Cloudflare tunnel. We test it with a 15-case benchmark with known answers and 111 automated tests. Every source, paper and tool, including the AI coding assistant we used, is listed here.</p>
+</div>
+
+<div class="demo">
+  <h3>8. What works today and what's next <span>40 s</span></h3>
+  <p class="say"><b>Today:</b> phone, DSLR and telescope photos; dark, flat and bias calibration and stacking; trail, hot-pixel, glow and noise removal; and the star-by-star check. On our benchmark, all 15 cases came out cleaner, and it found all 9 satellite trails with no false ones.</p>
+  <p class="say"><b>Honest limits:</b> the network was trained only on simulated skies, so on the real Hubble photo it only matches classical methods. It can lose a few very faint stars, and it treats trees and buildings as sky.</p>
+  <p class="say"><b>Next:</b> train on real photo pairs, protect landscape foregrounds, and run it in the cloud so it doesn't depend on our laptop.</p>
+</div>
+
+<div class="box"><b>If time is short (3 minutes):</b> problem (30 s) → Hubble sample, Analysis, Auto Enhance (60 s) → Results and the star check (45 s) → how we built it, one sentence (25 s) → today and next (20 s).<br>
+<b>If you have 30 seconds extra:</b> run the <b>Simulated DSLR session with calibration frames</b> sample and show dust rings and banding disappear.</div>
+
+<h2>Likely questions</h2>
+<div class="q"><b>How do you know it doesn't invent stars?</b>The network only predicts noise to subtract. Pixel changes are limited, and any source that appears during noise reduction is undone. On fields of pure noise it produced no stars, and the benchmark's empty-sky case came back clean.</div>
+<div class="q"><b>Is your AI better than classical methods?</b>On simulated skies, yes. On the real Hubble photo it's about level. We trained only on simulated skies, so real photo pairs are the next step.</div>
+<div class="q"><b>Why simulated training data?</b>To learn noise removal you need the same sky with and without noise. Real clean versions don't exist, but a simulator gives a perfect answer every time.</div>
+<div class="q"><b>Why does it report missing stars?</b>They are mostly very faint sources near the detection limit, or blended with brighter ones. We list them instead of hiding them.</div>
+<div class="q"><b>Where does it run?</b>The website is on Vercel. Processing runs on our laptop through a secure Cloudflare tunnel, because free cloud hosting had no capacity for the model. It's ready for Docker on a cloud server.</div>
+<div class="q"><b>Is my photo private?</b>Each browser only sees its own photos, uploads are rate-limited, and nothing is shared.</div>
+<div class="q"><b>Did you use AI to build it?</b>Yes. Claude Code, an AI coding assistant, helped write and test the code, and it's credited in our references. <i>Add in your own words what your team decided and did yourselves.</i></div>
+<div class="q"><b>What if my photo has trees or buildings?</b>It treats the whole picture as sky, so foregrounds are a known gap and the next thing we fix.</div>
+
+</body>
+</html>
