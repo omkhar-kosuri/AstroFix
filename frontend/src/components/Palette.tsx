@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { api } from "../lib/api";
+import { skipSplash } from "./Splash";
 import { cx } from "./ui";
 
 /** Opens the quick search from anywhere, for example a header button. */
@@ -98,6 +99,7 @@ export function Palette() {
     if (!i) return;
     if (i.run) { i.run(); return; }
     setOpen(false);
+    if (i.to === "/") skipSplash();
     if (i.to) go(i.to);
   };
 

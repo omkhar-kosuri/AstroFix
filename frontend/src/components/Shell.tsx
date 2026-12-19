@@ -1,15 +1,25 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, History, LayoutDashboard, Plus, Search, Upload } from "lucide-react";
 import { createContext, type ReactNode, useContext, useEffect, useId, useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { api } from "../lib/api";
 import { openPalette, PALETTE_KEYS } from "./Palette";
+import { skipSplash } from "./Splash";
 import { cx } from "./ui";
 
+/** Opens the main page with the galaxy; on the main page it scrolls back to the top. */
 export function Logo() {
+  const { pathname } = useLocation();
   return (
-    <Link to="/dashboard" aria-label="AstroFix AI dashboard" className="flex items-center gap-2.5 text-[18px] font-medium tracking-tight">
+    <Link to="/" aria-label="AstroFix AI home" className="flex items-center gap-2.5 text-[18px] font-medium tracking-tight"
+      onClick={(e) => {
+        skipSplash();
+        if (pathname === "/") {
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        }
+      }}>
       <span className="grid size-10 place-items-center rounded-[13px] border border-white/15 bg-[linear-gradient(160deg,#13233a,#060a12)] shadow-[0_8px_24px_-8px_rgb(56_189_248/0.6),inset_0_1px_0.5px_rgb(255_255_255/0.35)]">
         <PlanetMark className="size-8" />
       </span>

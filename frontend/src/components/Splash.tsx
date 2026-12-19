@@ -8,6 +8,9 @@ import { checkServer, PlanetMark } from "./Shell";
 // but moving around inside the app and returning to "/" does not.
 let seen = false;
 
+/** Go to the main page without the opening screen, for example from the logo. */
+export const skipSplash = () => { seen = true; };
+
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /** True while the opening screen covers the page, so the page can hold its own intro animations until it is gone. */
