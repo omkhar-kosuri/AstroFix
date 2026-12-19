@@ -1,3 +1,4 @@
+import { animate, useReducedMotion } from "framer-motion";
 import { Maximize, ZoomIn, ZoomOut } from "lucide-react";
 import { type PointerEvent as ReactPointer, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
@@ -24,11 +25,12 @@ interface Props {
   overlay?: ReactNode; // SVG content in full-size pixel coordinates
   label?: string;
   cover?: boolean; // fill the box and crop, instead of showing the whole picture
+  intro?: boolean; // sweep the before/after divider across once when this turns true, then leave it to the reader
   className?: string;
   children?: ReactNode;
 }
 
-export function Viewer({ width, height, src, alt, after, afterAlt, view, onView, overlay, label, cover, className, children }: Props) {
+export function Viewer({ width, height, src, alt, after, afterAlt, view, onView, overlay, label, cover, intro, className, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [split, setSplit] = useState(50);
@@ -36,6 +38,18 @@ export function Viewer({ width, height, src, alt, after, afterAlt, view, onView,
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const latest = useRef(view);
   latest.current = view;
+  const still = useReducedMotion();
+  const touched = useRef(false); // the reader has moved the divider, so no animation may take it back
+  const ready = size.w > 0;
+
+  useEffect(() => {
+    if (!intro || !after || still || !ready || touched.current) return;
+    const sweep = animate(50, [50, 80, 20, 50], {
+      duration: 2.8, delay: 0.5, ease: "easeInOut",
+      onUpdate: (v) => { if (!touched.current) setSplit(v); },
+    });
+    return () => sweep.stop();
+  }, [intro, after, still, ready]);
 
   useEffect(() => setFailed(false), [src, after]);
   useEffect(() => {
@@ -111,9 +125,9 @@ export function Viewer({ width, height, src, alt, after, afterAlt, view, onView,
           <svg viewBox={`0 0 ${width} ${height}`} className="pointer-events-none absolute max-w-none overflow-visible" style={marks}>{overlay}</svg>
         )}
       </div>
-      {after && <Divider split={split} onSplit={setSplit} box={box} />}
+      {after && <Divider split={split} onSplit={(v) => { touched.current = true; setSplit(v); }} box={box} />}
       {failed && <p role="alert" className="absolute inset-0 grid place-items-center bg-black/80 p-6 text-center text-soft">This picture could not be loaded. Check that the backend is running, then reload the page.</p>}
-      {label && <span className="absolute top-3 left-3 rounded-md bg-night/85 px-2.5 py-1 text-[13px] font-medium">{label}</span>}
+      {label && <span className="absolute top-3 left-3 rounded-md bg-night/85 px-2.5 py-1 text-sm font-medium">{label}</span>}
       {children}
       <div className="absolute right-3 bottom-3 flex items-center gap-0.5 rounded-lg border border-line bg-night/90 p-1">
         <IconButton label="Zoom out" onClick={() => zoomAt(1 / 1.5)} disabled={view.zoom <= 1}><ZoomOut size={18} /></IconButton>
@@ -136,8 +150,8 @@ function Divider({ split, onSplit, box }: { split: number; onSplit: (v: number) 
   };
   return (
     <>
-      <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-night/85 px-2.5 py-1 text-[13px] font-medium text-sodium">Before</span>
-      <span className="pointer-events-none absolute top-3 right-3 rounded-md bg-night/85 px-2.5 py-1 text-[13px] font-medium text-ink">After</span>
+      <span className="pointer-events-none absolute top-3 left-3 rounded-md bg-night/85 px-2.5 py-1 text-sm font-medium text-sodium">Before</span>
+      <span className="pointer-events-none absolute top-3 right-3 rounded-md bg-night/85 px-2.5 py-1 text-sm font-medium text-ink">After</span>
       <div role="slider" tabIndex={0} aria-label="Before and after divider" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(split)}
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); set(e.clientX); }}
         onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && set(e.clientX)}

@@ -40,3 +40,17 @@ export function ReviewMarks({ validation, width, active }: { validation: Validat
     </>
   );
 }
+
+/** The areas that changed most, as dashed boxes, plus the single sources to check. Shown by "Show me". */
+export function ChangeMarks({ validation, width }: { validation: Validation; width: number }) {
+  return (
+    <>
+      {(validation.regions ?? []).map((r, i) => {
+        // Trails and hot pixels were meant to change; anything else is what a person should look at.
+        const meant = r.cause === "trail removal" || r.cause === "hot pixel repair";
+        return <rect key={i} x={r.x} y={r.y} width={r.width} height={r.height} stroke={meant ? "#a3bdff" : "#f2c14e"} strokeWidth={2.5} strokeDasharray="8 5" {...FIXED} />;
+      })}
+      <ReviewMarks validation={validation} width={width} />
+    </>
+  );
+}

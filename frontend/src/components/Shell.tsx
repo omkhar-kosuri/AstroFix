@@ -64,8 +64,9 @@ export function Backdrop({ url }: { url: string | null }) {
       <AnimatePresence initial={false}>
         {shown && (
           <motion.div key={shown} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }} className="absolute inset-0">
-            <img src={shown} alt="" className="size-full object-cover opacity-80" />
-            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(4_6_12/0.6),rgb(10_24_64/0.22)_45%,rgb(4_6_12/0.85))]" />
+            <img src={shown} alt="" className="size-full scale-105 object-cover blur-[3px]" />
+            {/* A dark veil of about 80%, so text on the panels stays readable over any photo. */}
+            <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(4_6_12/0.86),rgb(6_10_24/0.78)_45%,rgb(4_6_12/0.9))]" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -73,19 +74,28 @@ export function Backdrop({ url }: { url: string | null }) {
   );
 }
 
+type Health = { ok: boolean; ms: number };
+let lastHealth: Health | null = null;
+let checking: Promise<Health> | null = null;
+
+/**
+ * Asks the processing server whether it is up. Never fails. The opening screen calls it so a sleeping
+ * server is awake before the visitor reaches the app, and the status pill then shows the answer at once.
+ */
+export function checkServer(): Promise<Health> {
+  if (checking) return checking;
+  const t0 = performance.now();
+  checking = api.health()
+    .then(() => ({ ok: true, ms: Math.round(performance.now() - t0) }), () => ({ ok: false, ms: 0 }))
+    .then((h) => { lastHealth = h; checking = null; return h; });
+  return checking;
+}
+
 function ServerStatus() {
-  const [state, setState] = useState<{ ok: boolean; ms: number } | null>(null);
+  const [state, setState] = useState<Health | null>(lastHealth);
   useEffect(() => {
     let live = true;
-    const check = async () => {
-      const t0 = performance.now();
-      try {
-        await api.health();
-        if (live) setState({ ok: true, ms: Math.round(performance.now() - t0) });
-      } catch {
-        if (live) setState({ ok: false, ms: 0 });
-      }
-    };
+    const check = () => checkServer().then((h) => live && setState(h));
     check();
     const id = window.setInterval(check, 30000);
     return () => { live = false; clearInterval(id); };

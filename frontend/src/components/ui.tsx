@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Check, CircleAlert, LoaderCircle, TriangleAlert, X } from "lucide-react";
-import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId, useRef } from "react";
+import { ArrowUpRight, Check, ChevronDown, CircleAlert, LoaderCircle, TriangleAlert, X } from "lucide-react";
+import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -48,12 +48,12 @@ export function Eyebrow({ children, className }: { children: ReactNode; classNam
 /** A panel of smoked glass. ``to`` adds the corner arrow that opens the full view. */
 export function Card({ className, children, title, aside, to, sub }: { className?: string; children: ReactNode; title?: ReactNode; aside?: ReactNode; to?: string; sub?: ReactNode }) {
   return (
-    <section className={cx("glass min-w-0 rounded-[22px] p-5", className)}>
+    <section className={cx("glass min-w-0 rounded-xl p-5", className)}>
       {(title || to) && (
         <header className="mb-4 flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
             {title && <h3 className="text-[17px] leading-snug">{title}</h3>}
-            {sub && <p className="mt-0.5 text-[13px] text-faint">{sub}</p>}
+            {sub && <p className="mt-0.5 text-sm text-faint">{sub}</p>}
           </div>
           <div className="flex items-center gap-2">
             {aside}
@@ -137,6 +137,21 @@ export function Segments<T extends string>({ label, value, options, onChange }: 
   );
 }
 
+/** A button that shows or hides less-used content. Closed by default; nothing inside is drawn until opened. */
+export function Reveal({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <div className={className}>
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}
+        className="glass inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-[15px] font-medium text-soft hover:border-edge hover:text-ink">
+        <ChevronDown size={18} aria-hidden className={cx("transition-transform duration-200", open && "rotate-180")} />{label}
+      </button>
+      <div id={id} hidden={!open} className="mt-4">{open && children}</div>
+    </div>
+  );
+}
+
 export function Loading({ label = "Loading" }: { label?: string }) {
   return (
     <div role="status" className="flex min-h-64 items-center justify-center gap-3 text-soft">
@@ -146,12 +161,12 @@ export function Loading({ label = "Loading" }: { label?: string }) {
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cx("animate-pulse rounded-[22px] bg-white/[0.06]", className)} />;
+  return <div aria-hidden className={cx("animate-pulse rounded-xl bg-white/[0.06]", className)} />;
 }
 
 export function EmptyState({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-[22px] border border-dashed border-edge bg-night/30 px-6 py-14 text-center backdrop-blur-md">
+    <div className="rounded-xl border border-dashed border-edge bg-night/30 px-6 py-14 text-center backdrop-blur-md">
       <h2 className="text-xl">{title}</h2>
       <p className="mx-auto mt-2 mb-5 max-w-[48ch] text-soft">{children}</p>
       {action}
@@ -161,7 +176,7 @@ export function EmptyState({ title, children, action }: { title: string; childre
 
 export function ErrorNote({ children, retry }: { children: ReactNode; retry?: () => void }) {
   return (
-    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-2xl border border-alert/40 bg-alert/15 px-4 py-3 text-[15px] backdrop-blur-xl">
+    <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-alert/40 bg-alert/15 px-4 py-3 text-[15px] backdrop-blur-xl">
       <CircleAlert size={19} className="shrink-0 text-alert" aria-hidden />
       <span className="min-w-0 flex-1 basis-56 [overflow-wrap:anywhere]">{children}</span>
       {retry && <Button look="secondary" onClick={retry}>Try again</Button>}
@@ -179,7 +194,7 @@ export function Confirm({ open, title, children, action, onConfirm, onClose, bus
     else ref.current?.close();
   }, [open]);
   return (
-    <dialog ref={ref} onClose={onClose} className="glass-strong m-auto w-[min(92vw,26rem)] rounded-[22px] p-6 text-ink backdrop:bg-night/70 backdrop:backdrop-blur-sm">
+    <dialog ref={ref} onClose={onClose} className="glass-strong m-auto w-[min(92vw,26rem)] rounded-xl p-6 text-ink backdrop:bg-night/70 backdrop:backdrop-blur-sm">
       <h2 className="text-xl">{title}</h2>
       <p className="mt-2 mb-6 text-soft">{children}</p>
       <div className="flex justify-end gap-2.5">
@@ -195,7 +210,7 @@ export function Notice({ show, children, onClose }: { show: boolean; children: R
     <AnimatePresence>
       {show && (
         <motion.div role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-          className="glass mb-4 flex items-start gap-3 rounded-2xl px-4 py-3 text-[15px]">
+          className="glass mb-4 flex items-start gap-3 rounded-xl px-4 py-3 text-[15px]">
           <div className="min-w-0 flex-1">{children}</div>
           <button type="button" aria-label="Dismiss" onClick={onClose} className="p-1 text-soft hover:text-ink"><X size={17} /></button>
         </motion.div>

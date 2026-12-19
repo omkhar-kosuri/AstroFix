@@ -35,7 +35,7 @@ export default function Dashboard() {
       {error && <div className="mb-6"><ErrorNote retry={reload}>{error}</ErrorNote></div>}
 
       {stats && (
-        <dl className="glass mb-5 grid grid-cols-2 divide-line rounded-[22px] sm:grid-cols-3 lg:grid-cols-5 lg:divide-x">
+        <dl className="glass mb-5 grid grid-cols-2 divide-line rounded-xl sm:grid-cols-3 lg:grid-cols-5 lg:divide-x">
           {[
             ["Photos", count(stats.images)],
             ["Processed", count(stats.completed)],
@@ -44,7 +44,7 @@ export default function Dashboard() {
             ["Hot pixels repaired", count(stats.hot_pixels_repaired)],
           ].map(([label, value]) => (
             <div key={label} className="flex flex-col-reverse gap-1.5 px-5 py-4">
-              <dt className="eyebrow text-[10px] text-faint">{label}</dt>
+              <dt className="eyebrow text-faint">{label}</dt>
               <dd className="figure text-[34px] leading-none">{value}</dd>
             </div>
           ))}
@@ -79,10 +79,10 @@ export default function Dashboard() {
           <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {photos.map((p) => (
               <li key={p.id}>
-                <Link to={`/studio/${p.id}`} className="glass group block overflow-hidden rounded-[18px] p-1.5">
+                <Link to={`/studio/${p.id}`} className="glass group block overflow-hidden rounded-xl p-1.5">
                   <img src={urls.photo(p.id, "auto", 480)} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-[13px] bg-black object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]" />
                   <span className="block truncate px-1.5 pt-2 text-sm font-medium" title={p.name}>{p.name}</span>
-                  <span className="block px-1.5 pb-1 text-xs text-faint">{CAMERAS[p.camera_type]}, {p.format}</span>
+                  <span className="block px-1.5 pb-1 text-sm text-faint">{CAMERAS[p.camera_type]}, {p.format}</span>
                 </Link>
               </li>
             ))}
@@ -96,13 +96,13 @@ export default function Dashboard() {
 function PhotoCard({ photo: p }: { photo: Photo }) {
   return (
     <Card title={<span className="block truncate" title={p.name}>{p.name}</span>} sub={ago(p.created_at)} to={`/analysis/${p.id}`}>
-      <div className="relative overflow-hidden rounded-2xl ring-1 ring-white/10">
+      <div className="relative overflow-hidden rounded-xl ring-1 ring-white/10">
         <img src={urls.photo(p.id, "auto", 600)} alt="" loading="lazy" className="aspect-[16/10] w-full bg-black object-cover" />
         <span className="absolute top-2.5 right-2.5">
           {p.has_analysis ? <Tag tone="clear">Analysed</Tag> : <Tag tone="look">Not analysed</Tag>}
         </span>
       </div>
-      <dl className="mt-4 grid grid-cols-3 gap-2 text-xs">
+      <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
         {[
           ["Camera", CAMERAS[p.camera_type].split(" ")[0]],
           ["Size", `${p.width}×${p.height}`],
@@ -110,7 +110,7 @@ function PhotoCard({ photo: p }: { photo: Photo }) {
         ].map(([k, v]) => (
           <div key={k} className="min-w-0">
             <dt className="text-faint">{k}</dt>
-            <dd className="readout truncate text-ink" title={v}>{v}</dd>
+            <dd className="readout text-ink [overflow-wrap:anywhere]">{v}</dd>
           </div>
         ))}
       </dl>
@@ -130,7 +130,7 @@ function Stage({ last }: { last?: HistoryItem }) {
       ]
     : [];
   return (
-    <div className="relative flex min-h-56 flex-col justify-between rounded-[22px] lg:min-h-0">
+    <div className="relative flex min-h-56 flex-col justify-between rounded-xl lg:min-h-0">
       {last ? (
         <Link to={`/results/${last.id}`} className="glass mx-auto inline-flex max-w-full items-center gap-2.5 rounded-full py-1.5 pr-4 pl-1.5 text-sm hover:bg-white/[0.1]">
           <span className="rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-white">Latest</span>
@@ -160,18 +160,18 @@ function QualityReport({ last, job, byDay, loading }: { last?: HistoryItem; job?
   return (
     <Card title="Quality report" sub={last ? `${last.image_name}` : "Process a photo to see its report"} to={last ? `/results/${last.id}` : undefined} className="flex flex-col">
       {last && <p className="readout -mt-2 mb-4 truncate rounded-full bg-white/[0.05] px-3 py-1.5 text-xs text-soft">Run {last.id.slice(0, 8)} · {when(last.created_at)}</p>}
-      <div className="rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.06]">
+      <div className="rounded-xl bg-white/[0.04] p-4 ring-1 ring-white/[0.06]">
         <div className="flex items-center justify-between text-sm text-soft">
           <span>Star check</span>
           {last && <Verdict verdict={last.verdict} />}
         </div>
         <Dial value={score} />
-        <p className="mt-3 text-xs text-faint">
+        <p className="mt-3 text-sm text-faint">
           {stars ? `${count(stars.matched)} of ${count(stars.original)} stars found again after processing; ${stars.new_unexplained} unexplained new.` : "Every run checks that stars were kept, not invented."}
         </p>
       </div>
 
-      <div className="mt-4 flex-1 rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.06]">
+      <div className="mt-4 flex-1 rounded-xl bg-white/[0.04] p-4 ring-1 ring-white/[0.06]">
         <div className="flex items-center justify-between text-sm text-soft">
           <span>Runs this week</span>
           <span className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-xs">7 days</span>
@@ -251,7 +251,7 @@ function Timeline({ history, onRefresh }: { history?: HistoryItem[]; onRefresh: 
       {runs.length > 0 && (
         <div className="overflow-x-auto">
           <div className="relative min-w-[520px] pt-1 pb-2">
-            <div className="readout flex justify-between text-[11px] text-faint">{marks.map((m, i) => <span key={i}>{fmt(m)}</span>)}</div>
+            <div className="readout flex justify-between text-xs text-faint">{marks.map((m, i) => <span key={i}>{fmt(m)}</span>)}</div>
             <div aria-hidden className="mt-2 flex justify-between">{marks.map((_, i) => <span key={i} className="h-2 w-px bg-white/20" />)}</div>
             <ol className="relative mt-3 h-[124px]">
               {runs.map((r, i) => {
@@ -260,7 +260,7 @@ function Timeline({ history, onRefresh }: { history?: HistoryItem[]; onRefresh: 
                 return (
                   <li key={r.id} className="absolute" style={{ left: `min(${x}%, calc(100% - 15.5rem))`, top: (i % 3) * 42 }}>
                     <Link to={r.status === "done" ? `/results/${r.id}` : `/studio/${r.image_id}?run=${r.id}`} title={`${r.image_name}, ${when(r.created_at)}`}
-                      className={cx("flex max-w-[15rem] items-center gap-2 truncate rounded-full border px-3 py-1.5 text-xs transition-colors",
+                      className={cx("flex max-w-[15rem] items-center gap-2 truncate rounded-full border px-3 py-1.5 text-sm transition-colors",
                         tone === "alert" ? "border-alert/50 bg-[repeating-linear-gradient(135deg,rgb(255_107_107/0.22)_0_6px,rgb(255_107_107/0.1)_6px_12px)] text-[#ffd2cd]"
                           : tone === "look" ? "border-sodium/40 bg-sodium/[0.12] text-sodium hover:bg-sodium/20"
                           : "border-white/10 bg-white/[0.06] text-soft hover:bg-white/[0.12] hover:text-ink")}>
@@ -288,7 +288,7 @@ function ModelCard({ model: m }: { model: Model }) {
   const Icon = m.kind === "neural" ? BrainCircuit : Waves;
   return (
     <Card title={m.name} sub={m.kind === "neural" ? "Neural network" : "Classical method"}>
-      <div className="grid h-20 place-items-center rounded-2xl bg-white/[0.03] ring-1 ring-white/[0.05]">
+      <div className="grid h-20 place-items-center rounded-xl bg-white/[0.03] ring-1 ring-white/[0.05]">
         <Icon size={40} strokeWidth={1} className="text-soft" aria-hidden />
       </div>
       <div className="mt-4 flex items-center justify-between">
@@ -298,7 +298,7 @@ function ModelCard({ model: m }: { model: Model }) {
           <circle cx="98" cy="11" r="2" fill="currentColor" />
         </svg>
       </div>
-      <dl className="mt-4 grid grid-cols-2 gap-2 text-xs">
+      <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
         <div><dt className="text-faint">Parameters</dt><dd className="readout">{m.card.parameters ? count(m.card.parameters) : "None to learn"}</dd></div>
         <div><dt className="text-faint">Trained on</dt><dd className="truncate" title={m.card.training_data}>{m.card.training_data ? "Simulated skies" : "Not needed"}</dd></div>
       </dl>

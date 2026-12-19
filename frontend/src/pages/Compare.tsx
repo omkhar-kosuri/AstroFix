@@ -2,7 +2,8 @@ import { ArrowRight } from "lucide-react";
 import { useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 
-import { ReviewMarks } from "../components/Overlays";
+import { ChangeMarks } from "../components/Overlays";
+import { ReviewPanel } from "../components/Review";
 import { StageHead, useBackdrop } from "../components/Shell";
 import { Button, Card, ErrorNote, LinkButton, Loading, Segments } from "../components/ui";
 import { FIT, Viewer, viewerHeight } from "../components/Viewer";
@@ -39,7 +40,16 @@ export default function Compare() {
   const v = result.validation;
   const shape = { width: image.width, height: image.height, view, onView: setView };
   const before = urls.photo(image.id, stretch), after = urls.result(jobId, "result", stretch);
-  const overlay = marks ? <ReviewMarks validation={v} width={image.width} /> : null;
+  const overlay = marks ? <ChangeMarks validation={v} width={image.width} /> : null;
+  const places = (v.regions?.length ?? 0) + v.review.length;
+  // "Show me": the map of local changes, with the changed areas and sources marked on it.
+  const showing = marks && mode === "changes";
+  const showMe = () => {
+    setMarks(!showing);
+    setMode(showing ? "slider" : "changes");
+    setView(FIT);
+    document.getElementById("compare-view")?.scrollIntoView({ block: "center" });
+  };
 
   const score = async (f?: File) => {
     if (!f) return;
@@ -56,14 +66,16 @@ export default function Compare() {
 
   return (
     <>
-      <StageHead current="compare" imageId={image.id} jobId={jobId} name={image.name} actions={<LinkButton to={`/results/${jobId}`}>Results and download <ArrowRight size={18} aria-hidden /></LinkButton>} />
+      <StageHead current="compare" imageId={image.id} jobId={jobId} name={image.name} actions={<LinkButton to={`/results/${jobId}`} look="accent">Results and download <ArrowRight size={18} aria-hidden /></LinkButton>} />
+      <ReviewPanel v={v} className="mb-4" showing={showing} onShow={showMe} />
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <Segments label="Comparison view" value={mode} onChange={setMode} options={[{ value: "slider", label: "Slider" }, { value: "side", label: "Side by side" }, { value: "difference", label: "Difference" }, { value: "changes", label: "Where it changed" }]} />
         <div className="flex flex-wrap items-center gap-4">
-          {v.review.length > 0 && <label className="flex min-h-9 cursor-pointer items-center gap-2 text-[15px]"><input type="checkbox" checked={marks} onChange={(e) => setMarks(e.target.checked)} className="size-4 accent-accent" /> Mark {v.review.length} place{v.review.length > 1 ? "s" : ""} to check</label>}
+          {places > 0 && <label className="flex min-h-9 cursor-pointer items-center gap-2 text-[15px]"><input type="checkbox" checked={marks} onChange={(e) => setMarks(e.target.checked)} className="size-4 accent-accent" /> Mark the places to check</label>}
           {(mode === "slider" || mode === "side") && <Segments label="Viewing brightness" value={stretch} onChange={setStretch} options={[{ value: "auto", label: "Auto" }, { value: "on", label: "Brighten" }, { value: "off", label: "As saved" }]} />}
         </div>
       </div>
+      <div id="compare-view">
       {mode === "side" ? (
         <div className="grid gap-3 md:grid-cols-2">
           <Viewer {...shape} src={before} alt="Original photo" label="Before" overlay={overlay} className="h-[min(56vh,90vw)] md:h-[clamp(16rem,56vh,40rem)]" />
@@ -74,7 +86,8 @@ export default function Compare() {
       ) : (
         <Viewer {...shape} src={urls.result(jobId, mode)} alt={mode === "difference" ? "Difference between original and result" : "Map of local changes"} overlay={overlay} className={viewerHeight} />
       )}
-      <p className="mt-3 text-sm text-soft">{ABOUT[mode]} {marks && "Orange circles mark missing sources; blue circles mark new ones."}</p>
+      </div>
+      <p className="mt-3 text-sm text-soft">{ABOUT[mode]} {marks && "Dashed boxes mark the areas that changed most (amber needs a look, blue was a trail or hot pixel). Amber circles mark missing sources; red circles mark new ones."}</p>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
         <Card title="Image quality">
@@ -93,6 +106,14 @@ export default function Compare() {
           <p className="mt-3 text-sm text-soft">This shows how much the photo changed. It does not say whether the result is better or more accurate.</p>
         </Card>
       </div>
+
+      <section className="glass mt-8 flex flex-wrap items-center justify-between gap-5 rounded-xl p-6">
+        <div className="min-w-0 flex-1 basis-72">
+          <h2 className="text-2xl">Next: the integrity report</h2>
+          <p className="mt-1 text-soft">How many stars were kept, what appeared, how much of the picture changed, and the files to download.</p>
+        </div>
+        <LinkButton to={`/results/${jobId}`} look="accent">Results and download <ArrowRight size={18} aria-hidden /></LinkButton>
+      </section>
     </>
   );
 }

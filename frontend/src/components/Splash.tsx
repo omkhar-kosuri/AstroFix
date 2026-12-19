@@ -1,14 +1,18 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 
-import { Reticle } from "./Shell";
+import { checkServer, Reticle } from "./Shell";
 
 // Kept in memory only: a reload shows the opening screen again (good for demos),
 // but moving around inside the app and returning to "/" does not.
 let seen = false;
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+
+/** True while the opening screen covers the page, so the page can hold its own intro animations until it is gone. */
+const Covered = createContext(false);
+export const useSplashOpen = () => useContext(Covered);
 
 /** Full-screen opening: the AstroFix mark and name first, the website after "Explore". */
 export function Splash({ children }: { children: React.ReactNode }) {
@@ -19,6 +23,13 @@ export function Splash({ children }: { children: React.ReactNode }) {
     seen = true;
     setOpen(false);
   };
+
+  // Wake the processing server while the visitor reads the opening screen. Errors are ignored here;
+  // the status pill in the app reports them.
+  useEffect(() => {
+    if (open) void checkServer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -74,7 +85,7 @@ export function Splash({ children }: { children: React.ReactNode }) {
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.35, ease: EASE }}
-                className="mt-9 text-[clamp(3rem,9vw,6.5rem)] leading-none"
+                className="mt-9 font-serif text-[clamp(3.25rem,10vw,7.5rem)] leading-none font-normal tracking-[-0.01em]"
               >
                 AstroFix<span className="text-ice"> AI</span>
               </motion.h1>
@@ -104,7 +115,7 @@ export function Splash({ children }: { children: React.ReactNode }) {
           </motion.div>
         )}
       </AnimatePresence>
-      {children}
+      <Covered.Provider value={open}>{children}</Covered.Provider>
     </>
   );
 }

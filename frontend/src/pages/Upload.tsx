@@ -95,7 +95,7 @@ export default function Upload() {
           </fieldset>
           <div onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
             onDrop={(e) => { e.preventDefault(); setOver(false); take([...e.dataTransfer.files]); }}
-            className={cx("relative grid min-h-80 place-items-center overflow-hidden rounded-2xl border-2 border-dashed p-6 text-center transition-colors", over ? "border-accent bg-raised" : "border-edge bg-panel hover:border-faint")}>
+            className={cx("relative grid min-h-80 place-items-center overflow-hidden rounded-xl border-2 border-dashed p-6 text-center transition-colors", over ? "border-accent bg-raised" : "border-edge bg-panel hover:border-faint")}>
             {progress === undefined ? (
               <div className="relative">
                 <span className="mx-auto grid size-14 place-items-center rounded-xl border border-line bg-raised text-soft"><ImageUp size={24} strokeWidth={1.5} aria-hidden /></span>

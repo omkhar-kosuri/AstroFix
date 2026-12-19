@@ -1,16 +1,26 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, TriangleAlert } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { Histogram, SkyProfile } from "../components/Charts";
 import { HotMarks, TrailMarks } from "../components/Overlays";
 import { StageHead, useBackdrop } from "../components/Shell";
-import { Button, Card, ErrorNote, LinkButton, Loading, Segments, Tag } from "../components/ui";
-import { FIT, Viewer, viewerHeight } from "../components/Viewer";
+import { Button, Card, ErrorNote, LinkButton, Loading, Reveal, Segments, Tag } from "../components/ui";
+import { FIT, Viewer } from "../components/Viewer";
 import { api, urls } from "../lib/api";
 import { CAMERAS, count, FRAMES, OPERATIONS, percent } from "../lib/format";
 import { useLoad, useTitle } from "../lib/hooks";
 import type { FrameKind, Grade } from "../lib/types";
+
+/**
+ * "Uneven lighting" above this means the photo is probably not of the night sky. Measured with this app:
+ * night-sky photos (demo, samples and all 24 Cosmothon targets) gave 0.15 or less (M31, which fills the
+ * frame, was highest); daytime and indoor photos gave 0.29 or more.
+ */
+const NOT_A_SKY_UNEVENNESS = 0.25;
+
+/** Shorter than on the other pages, so the photo, the suggestions and the measurements fit on one screen. */
+const viewerHeight = "h-[min(52vh,96vw)] sm:h-[clamp(17rem,46vh,34rem)]";
 
 const WORD: Record<Grade, { text: string; tone: "clear" | "plain" | "look" }> = {
   low: { text: "Low", tone: "clear" }, moderate: { text: "Moderate", tone: "plain" }, high: { text: "High", tone: "look" },
@@ -53,17 +63,17 @@ export default function Analysis() {
       )} />
       {problem && <div className="mb-5"><ErrorNote>{problem}</ErrorNote></div>}
       {error && <div className="mb-5"><ErrorNote retry={reload}>{error}</ErrorNote></div>}
+      {r && r.illumination.unevenness > NOT_A_SKY_UNEVENNESS && (
+        <div role="status" className="mb-5 flex items-start gap-3 rounded-xl border border-sodium/45 bg-[rgb(40_30_8/0.72)] px-4 py-3.5 text-[16px] backdrop-blur-xl">
+          <TriangleAlert size={20} className="mt-0.5 shrink-0 text-sodium" aria-hidden />
+          <p>This does not look like a night-sky photo. Results may be poor. You can still continue.</p>
+        </div>
+      )}
 
       <div className="grid items-start gap-6 lg:grid-cols-[1.75fr_1fr]">
         <div>
           <Viewer width={photo.width} height={photo.height} src={urls.photo(imageId)} alt={photo.name} view={view} onView={setView} className={viewerHeight}
             overlay={r && (marks === "trails" ? <TrailMarks trails={r.satellites.trails} width={photo.width} /> : marks === "hot" ? <HotMarks report={r} width={photo.width} /> : null)} />
-          {r && (
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <Segments label="Show on the photo" value={marks} onChange={setMarks} options={[{ value: "trails", label: "Trails" }, { value: "hot", label: "Hot pixels" }, { value: "none", label: "Photo only" }]} />
-              <p className="text-sm text-soft">{marks === "trails" ? (r.satellites.trails.length ? "Orange: clear trail. Grey dashes: uncertain." : "No trails were found.") : marks === "hot" ? `Showing ${count(r.hot_pixels.positions.length)} of ${count(r.hot_pixels.count)}.` : ""}</p>
-            </div>
-          )}
         </div>
         {!r && !error && <Card><Loading label="Measuring noise, glow and trails" /></Card>}
         {r && fixes && (
@@ -73,14 +83,18 @@ export default function Analysis() {
               {fixes.map((k) => <li key={k}><h4 className="font-medium">{OPERATIONS[k]}</h4><p className="text-[15px] text-soft">{r.recommended[k].reason}</p></li>)}
             </ul>
             {r.satellites.uncertain > 0 && r.satellites.confident === 0 && <p className="mt-4 text-[15px] text-soft">{r.recommended.satellites.reason}</p>}
+            <div className="mt-5 border-t border-line pt-4">
+              <Segments label="Show on the photo" value={marks} onChange={setMarks} options={[{ value: "trails", label: "Trails" }, { value: "hot", label: "Hot pixels" }, { value: "none", label: "Photo only" }]} />
+              <p className="mt-2 text-sm text-soft">{marks === "trails" ? (r.satellites.trails.length ? "Orange: clear trail. Grey dashes: uncertain." : "No trails were found.") : marks === "hot" ? `Showing ${count(r.hot_pixels.positions.length)} of ${count(r.hot_pixels.count)}.` : "The photo without marks."}</p>
+            </div>
           </Card>
         )}
       </div>
 
       {r && (
         <>
-          <h2 className="mt-10 mb-4 text-xl">Measurements</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <h2 className="mt-5 mb-2.5 text-lg">Measurements</h2>
+          <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
             <Reading title="Noise" grade={r.noise.grade} value={percent(r.noise.relative, 1)} unit="of sky brightness">Grain that varies from pixel to pixel.</Reading>
             <Reading title="Background glow" grade={r.background.grade} value={percent(r.background.gradient)} unit="change across the sky">
               {r.background.colour_cast > 0.08 ? `The sky has a ${percent(r.background.colour_cast)} colour cast.` : "The sky colour is close to neutral."}
@@ -93,7 +107,8 @@ export default function Analysis() {
             <Reading title="Uneven lighting" grade={r.illumination.grade} value={percent(r.illumination.unevenness, 1)} unit="patchiness">Dust shadows raise this, but so can real nebulae.</Reading>
             <Reading title="Dark corners" grade={r.vignetting.grade} value={percent(r.vignetting.corner_darkening)} unit="darker than the centre">Flat frames are the accurate fix for this.</Reading>
           </div>
-          <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          <Reveal label="Details" className="mt-6">
+          <div className="grid gap-6 lg:grid-cols-2">
             <Card title="Sky brightness"><SkyProfile horizontal={r.background.horizontal} vertical={r.background.vertical} /></Card>
             <Card title="Histogram"><Histogram data={r.histogram} channels={r.channels} /></Card>
           </div>
@@ -112,6 +127,7 @@ export default function Analysis() {
               })} />
             </Card>
           </div>
+          </Reveal>
         </>
       )}
     </>
@@ -120,10 +136,10 @@ export default function Analysis() {
 
 function Reading({ title, value, unit, grade, children }: { title: string; value: string; unit: string; grade?: Grade; children: ReactNode }) {
   return (
-    <Card>
-      <div className="flex items-center justify-between gap-2"><h3 className="text-base">{title}</h3>{grade && <Tag tone={WORD[grade].tone}>{WORD[grade].text}</Tag>}</div>
-      <p className="mt-3"><span className="readout text-3xl font-medium">{value}</span> <span className="text-soft">{unit}</span></p>
-      <p className="mt-1.5 text-sm text-soft">{children}</p>
+    <Card className="!p-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1"><h3 className="text-[15px]">{title}</h3>{grade && <Tag tone={WORD[grade].tone}>{WORD[grade].text}</Tag>}</div>
+      <p className="mt-2 leading-tight"><span className="readout text-2xl font-medium">{value}</span> <span className="text-sm text-soft">{unit}</span></p>
+      <p className="mt-1 text-sm text-soft">{children}</p>
     </Card>
   );
 }

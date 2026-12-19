@@ -1,11 +1,12 @@
-import { ArrowRight, Check, CircleMinus } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, CircleMinus } from "lucide-react";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 
 import { Frames } from "../components/Frames";
-import { TrailMarks } from "../components/Overlays";
+import { ChangeMarks, TrailMarks } from "../components/Overlays";
+import { ReviewPanel } from "../components/Review";
 import { StageHead, useBackdrop } from "../components/Shell";
-import { Button, Card, ErrorNote, LinkButton, Loading, Segments, Slider, Tag, Toggle, Verdict } from "../components/ui";
+import { Button, Card, cx, ErrorNote, LinkButton, Loading, Segments, Slider, Tag, Toggle, Verdict } from "../components/ui";
 import { FIT, Viewer, viewerHeight } from "../components/Viewer";
 import { api, urls } from "../lib/api";
 import { FRAMES, OPERATIONS } from "../lib/format";
@@ -43,6 +44,8 @@ export default function Studio() {
   const [stretch, setStretch] = useState<Stretch>("auto");
   const [starting, setStarting] = useState(false);
   const [problem, setProblem] = useState<string>();
+  const [advanced, setAdvanced] = useState(false); // sliders, methods and trail choices stay folded away until asked for
+  const [marks, setMarks] = useState(false);
 
   useEffect(() => {
     if (report && models && !s) setS(fromAdvice(report, models));
@@ -70,6 +73,7 @@ export default function Studio() {
       const j = await api.process(imageId, settings);
       setParams({ run: j.id });
       setMode("split");
+      setMarks(false);
     } catch (e) {
       setProblem((e as Error).message);
     }
@@ -85,6 +89,7 @@ export default function Studio() {
   const after = done && urls.result(done.id, "result", stretch);
   const showAfter = after && mode === "result";
   const busy = running || starting;
+  const noFrames = report && (["dark", "flat", "bias", "light"] as FrameKind[]).every((k) => report.frames[k] === 0);
 
   return (
     <>
@@ -94,10 +99,11 @@ export default function Studio() {
       ))}
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.9fr)_minmax(21rem,1fr)]">
-        <div className="min-w-0 lg:sticky lg:top-20">
+        <div id="studio-view" className="min-w-0 lg:sticky lg:top-20">
           <Viewer width={photo.width} height={photo.height} src={showAfter ? after : before} alt={showAfter ? "Processed photo" : "Original photo"} after={mode === "split" ? after : undefined}
             view={view} onView={setView} className={viewerHeight} label={mode !== "split" || !after ? (showAfter ? "After" : "Original") : undefined}
-            overlay={(!after || mode === "original") && s?.satellites ? <TrailMarks trails={trails} chosen={chosen} width={photo.width} /> : null}>
+            overlay={marks && done?.result ? <ChangeMarks validation={done.result.validation} width={photo.width} />
+              : (!after || mode === "original") && s?.satellites ? <TrailMarks trails={trails} chosen={chosen} width={photo.width} /> : null}>
             {running && job && (
               <div role="status" className="absolute inset-x-0 bottom-0 bg-night/95 p-4 pr-52">
                 <p className="mb-2 text-[15px] font-medium">{job.message}</p>
@@ -113,8 +119,14 @@ export default function Studio() {
           </div>
           {done?.result && (
             <Card className="mt-5" title="Last run" aside={<Verdict verdict={done.result.validation.verdict} />}>
-              <p className="text-soft">{done.result.validation.summary} Finished in {done.result.seconds.toFixed(1)} s.</p>
-              <div className="mt-4 flex flex-wrap gap-2.5"><LinkButton to={`/compare/${done.id}`} look="secondary">Compare in detail</LinkButton></div>
+              {done.result.validation.verdict === "review"
+                ? <ReviewPanel v={done.result.validation} showing={marks} onShow={() => { setMarks(!marks); setView(FIT); document.getElementById("studio-view")?.scrollIntoView({ block: "nearest" }); }} />
+                : <p className="text-soft">{done.result.validation.summary}</p>}
+              <p className="mt-3 text-sm text-soft">Finished in {done.result.seconds.toFixed(1)} s.</p>
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                <LinkButton to={`/compare/${done.id}`} look="secondary">Compare in detail</LinkButton>
+                <LinkButton to={`/results/${done.id}`} look="accent">Results and download <ArrowRight size={18} aria-hidden /></LinkButton>
+              </div>
             </Card>
           )}
           {job && job.log.length > 0 && (
@@ -135,7 +147,14 @@ export default function Studio() {
               <Button className="w-full" busy={busy} onClick={() => start("auto")}>{running ? "Processing" : "Auto Enhance"}</Button>
             </Card>
             <div className="divide-y divide-line rounded-xl border border-line bg-panel">
-              <Control name="noise" on={s.noise} set={(v) => set("noise", v)} step={steps.noise} help="Removes grain while protecting faint stars.">
+              <div className="flex items-center justify-between gap-3 px-4 py-2.5">
+                <h2 className="text-lg">Corrections</h2>
+                <button type="button" aria-expanded={advanced} onClick={() => setAdvanced(!advanced)}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-[15px] font-medium text-soft hover:bg-raised hover:text-ink">
+                  Advanced <ChevronDown size={17} aria-hidden className={cx("transition-transform duration-200", advanced && "rotate-180")} />
+                </button>
+              </div>
+              <Control name="noise" on={s.noise} set={(v) => set("noise", v)} step={steps.noise} open={advanced} help="Removes grain while protecting faint stars.">
                 <Slider label="Strength" value={s.noise_strength} onChange={(v) => set("noise_strength", v)} />
                 <label className="mt-2 block text-sm text-soft">Method
                   <select value={s.noise_method} onChange={(e) => set("noise_method", e.target.value as Method)} className="mt-1 block h-11 w-full rounded-lg border border-edge bg-night px-3 text-[15px] text-ink">
@@ -144,12 +163,13 @@ export default function Studio() {
                 </label>
                 <p className="mt-2 text-sm text-soft">{models?.find((m) => m.id === s.noise_method)?.description}</p>
               </Control>
-              <Control name="background" on={s.background} set={(v) => set("background", v)} step={steps.background} help="Evens out city light and moonlight.">
+              <Control name="background" on={s.background} set={(v) => set("background", v)} step={steps.background} open={advanced} help="Evens out city light and moonlight.">
                 <Slider label="Strength" value={s.background_strength} onChange={(v) => set("background_strength", v)} />
                 <Slider label="Darken the sky" value={s.background_darken} onChange={(v) => set("background_darken", v)} />
                 <div className="mt-2 flex items-center justify-between gap-3 text-sm text-soft">Remove the sky's colour cast<Toggle label="Remove the sky's colour cast" on={s.background_neutralise} onChange={(v) => set("background_neutralise", v)} /></div>
               </Control>
-              <Control name="satellites" on={s.satellites} set={(v) => set("satellites", v)} step={steps.satellites} help="Removes the trails you tick below.">
+              <Control name="satellites" on={s.satellites} set={(v) => set("satellites", v)} step={steps.satellites} open={advanced}
+                help={advanced ? "Removes the trails you tick below." : trails.length ? `Removes ${chosen.size} of ${trails.length} line${trails.length > 1 ? "s" : ""} found. Choose which under Advanced.` : "No trails were found in this photo."}>
                 {trails.length === 0 ? <p className="text-sm text-soft">No trails were found in this photo.</p> : (
                   <ul className="space-y-2">
                     {trails.map((t) => (
@@ -166,13 +186,18 @@ export default function Studio() {
                 <Segments label="Removal method" value={s.satellite_method} onChange={(v) => set("satellite_method", v)} options={[{ value: "subtract", label: "Subtract light" }, { value: "inpaint", label: "Fill from sides" }]} />
                 <p className="mt-2 text-sm text-soft">{s.satellite_method === "subtract" ? "Keeps the stars beneath the trail. Best for most photos." : "Replaces the trail with nearby sky. Any stars beneath it are lost."}</p>
               </Control>
-              <Control name="hot_pixels" on={s.hot_pixels} set={(v) => set("hot_pixels", v)} step={steps.hot_pixels} help="Repairs single bright dots caused by the sensor.">
+              <Control name="hot_pixels" on={s.hot_pixels} set={(v) => set("hot_pixels", v)} step={steps.hot_pixels} open={advanced} help="Repairs single bright dots caused by the sensor.">
                 <Slider label="Sensitivity" value={s.hot_pixel_strength} onChange={(v) => set("hot_pixel_strength", v)} />
               </Control>
-              {(["dark", "flat", "bias", "light"] as FrameKind[]).map((k) => {
+              {noFrames && !advanced ? (
+                <div className="px-4 py-3">
+                  <h3 className="text-base">Calibration and stacking</h3>
+                  <p className="text-sm text-soft">Need dark, flat or bias frames, or more photos of the same sky. <a href="#frames" className="text-ice underline-offset-2 hover:underline">Add them below</a>.</p>
+                </div>
+              ) : (["dark", "flat", "bias", "light"] as FrameKind[]).map((k) => {
                 const key = k === "light" ? "stack" : k;
                 const n = report.frames[k];
-                return <Control key={k} name={key} on={s[key]} set={(v) => set(key, v)} step={steps[key]} disabled={n === 0}
+                return <Control key={k} name={key} on={s[key]} set={(v) => set(key, v)} step={steps[key]} disabled={n === 0} open={advanced}
                   help={n ? `${n} usable frame${n > 1 ? "s" : ""} will be used.` : `Add ${FRAMES[k].name.toLowerCase()} below to use this.`} />;
               })}
             </div>
@@ -190,9 +215,9 @@ export default function Studio() {
   );
 }
 
-function Control({ name, on, set, help, step, disabled, children }: { name: string; on: boolean; set: (v: boolean) => void; help: string; step?: Step; disabled?: boolean; children?: ReactNode }) {
+function Control({ name, on, set, help, step, disabled, open, children }: { name: string; on: boolean; set: (v: boolean) => void; help: string; step?: Step; disabled?: boolean; open?: boolean; children?: ReactNode }) {
   return (
-    <div className="p-4">
+    <div className="px-4 py-3">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h3 className="flex flex-wrap items-center gap-2 text-base">{OPERATIONS[name]}
@@ -202,8 +227,8 @@ function Control({ name, on, set, help, step, disabled, children }: { name: stri
         </div>
         <Toggle label={OPERATIONS[name]} on={on && !disabled} onChange={set} disabled={disabled} />
       </div>
-      {step && <p className="mt-2 text-sm text-soft">{step.detail}</p>}
-      {on && !disabled && children && <div className="mt-3 space-y-2">{children}</div>}
+      {step && open && <p className="mt-2 text-sm text-soft">{step.detail}</p>}
+      {open && on && !disabled && children && <div className="mt-3 space-y-2">{children}</div>}
     </div>
   );
 }
