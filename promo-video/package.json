@@ -1,0 +1,28 @@
+{
+  "name": "building-materials-promo",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "studio": "remotion studio src/index.tsx",
+    "check": "bash scripts/check.sh",
+    "draft": "bash scripts/render.sh out/draft.mp4 0.5 2",
+    "final": "bash scripts/render.sh out/final-silent.mp4 1 1"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans": "6.0.1",
+    "@fontsource/noto-sans-telugu": "6.0.0",
+    "@fontsource/ramabhadra": "6.0.0",
+    "@react-three/fiber": "9.8.2",
+    "@remotion/bundler": "4.0.552",
+    "@remotion/cli": "4.0.552",
+    "@remotion/renderer": "4.0.552",
+    "@remotion/three": "4.0.552",
+    "@types/react": "19.3.4",
+    "@types/three": "0.188.0",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "remotion": "4.0.552",
+    "three": "0.178.0",
+    "typescript": "7.1.2"
+  }
+}

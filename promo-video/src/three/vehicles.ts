@@ -1,0 +1,69 @@
+import * as THREE from 'three';
+import { M, V, bar, box, chrome, cyl, darkMetal, glass, mat, mesh, paintMat, rng, rubber } from './util';
+import { bricks, heap, rodBundle, stones } from './objects';
+
+const X = (g: THREE.Group, ...o: THREE.Object3D[]) => { g.add(...o); return g; };
+export const wheel = (r: number, w: number, rim: string, lug = false) => {
+  const g = new THREE.Group(), pts = [[0.6, -0.5], [0.86, -0.5], [0.97, -0.4], [1, -0.25], [1, 0.25], [0.97, 0.4], [0.86, 0.5], [0.6, 0.5]].map(([a, b]) => new THREE.Vector2(a * r, b * w));
+  const t = new THREE.LatheGeometry(pts, 40); t.rotateX(Math.PI / 2); g.add(mesh(t, rubber()));
+  const n = lug ? 20 : 34; for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const a = ((i + (s > 0 ? 0.5 : 0)) / n) * Math.PI * 2, b = box(lug ? r * 0.09 : r * 0.1, lug ? r * 0.09 : r * 0.035, w * 0.52, rubber(), Math.cos(a) * r * 1.01, Math.sin(a) * r * 1.01, s * w * 0.24, 0); b.rotation.set(0, 0, a + Math.PI / 2); if (lug) b.rotateY(s * 0.55); g.add(b); }
+  const m = mat(rim, 0.4, 0.3); g.add(cyl(r * 0.61, w * 0.7, m, 'z', 0, 0, 0, 32)); for (const s of [-1, 1]) { const ring = mesh(new THREE.TorusGeometry(r * 0.58, r * 0.035, 8, 32), m, 0, 0, s * w * 0.4); g.add(ring, cyl(r * 0.2, w * 0.95, m, 'z', 0, 0, 0, 20)); for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.283; g.add(cyl(r * 0.035, 0.05, chrome(), 'z', Math.cos(a) * r * 0.32, Math.sin(a) * r * 0.32, s * w * 0.37, 6), cyl(r * 0.07, 0.012, darkMetal(), 'z', Math.cos(a + 0.4) * r * 0.46, Math.sin(a + 0.4) * r * 0.46, s * w * 0.355, 12)); } }
+  return g;
+};
+const extrude = (pts: [number, number][], w: number, m: THREE.Material, bevel = 0.04) => { const s = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))); const g = new THREE.ExtrudeGeometry(s, { depth: w - bevel * 2, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 3 }); g.translate(0, 0, -(w - bevel * 2) / 2); return mesh(g, m); };
+const lamp = (r: number, x: number, y: number, z: number, c = '#fff3d6', e = 1.6) => { const m = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: e, roughness: 0.2 }); return X(new THREE.Group(), cyl(r * 1.22, 0.05, chrome(), 'x', x - 0.01, y, z), cyl(r, 0.07, m, 'x', x, y, z)); };
+const arch = (r: number, w: number, m: THREE.Material, a0: number, a1: number) => { const s = new THREE.Shape(); s.absarc(0, 0, r, a0, a1, false); s.absarc(0, 0, r - 0.05, a1, a0, true); const g = new THREE.ExtrudeGeometry(s, { depth: w, bevelEnabled: false, curveSegments: 24 }); g.translate(0, 0, -w / 2); return mesh(g, m); };
+
+const driver = (shirt: string) => { const g = new THREE.Group(), sk = mat('#8a5a3c', 0.7), sh = mat(shirt, 0.9), tr = mat('#30363f', 0.9); const cap = (a: THREE.Vector3, b: THREE.Vector3, r: number, m: THREE.Material) => { const o = mesh(new THREE.CapsuleGeometry(r, a.distanceTo(b), 6, 12), m); o.position.copy(a).add(b).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()); return o; };
+  g.add(cap(V(0, 0.12, 0), V(0.04, 0.46, 0), 0.17, sh), mesh(new THREE.SphereGeometry(0.115, 20, 16), sk, 0.08, 0.82, 0), cap(V(0.05, 0.6, 0), V(0.07, 0.72, 0), 0.05, sk)); const hair = mesh(new THREE.SphereGeometry(0.124, 20, 12, 0, 6.3, 0, 1.45), mat('#17120f', 0.9), 0.065, 0.84, 0); hair.rotation.z = 0.35; g.add(hair);
+  for (const s of [-1, 1]) g.add(cap(V(0.04, 0.5, s * 0.2), V(0.2, 0.3, s * 0.25), 0.055, sh), cap(V(0.2, 0.3, s * 0.25), V(0.46, 0.38, s * 0.13), 0.042, sk), cap(V(0.05, 0.02, s * 0.1), V(0.42, 0.04, s * 0.15), 0.08, tr), cap(V(0.42, 0.04, s * 0.15), V(0.5, -0.38, s * 0.15), 0.06, tr)); return g; };
+
+export type Vehicle = { g: THREE.Group; roll: (dist: number, sec: number) => void; bed?: THREE.Group; load?: THREE.Object3D };
+const roller = (ws: { o: THREE.Object3D; r: number }[], body?: THREE.Object3D) => (d: number, s: number) => { ws.forEach((w) => (w.o.rotation.z = -d / w.r)); if (body) body.position.y = Math.sin(s * 31) * 0.006 + Math.sin(s * 9) * 0.008; };
+
+export const tractor = (): Vehicle => {
+  const g = new THREE.Group(), body = new THREE.Group(), red = paintMat('#b3201c'), dk = darkMetal(), ws: { o: THREE.Object3D; r: number }[] = []; const W = (r: number, w: number, x: number, z: number, rim: string, lug = true) => { const o = wheel(r, w, rim, lug); o.position.set(x, r, z); g.add(o); ws.push({ o, r }); };
+  for (const z of [-0.78, 0.78]) { W(0.78, 0.42, 0, z, '#d9d4c6'); W(0.44, 0.24, 2.05, z * 0.86, '#d9d4c6'); }
+  body.add(extrude([[0.72, 0.98], [2.42, 0.98], [2.46, 1.3], [2.38, 1.47], [0.72, 1.58]], 0.66, red, 0.06), box(2.3, 0.4, 0.42, dk, 1.25, 0.76, 0, 0.05), box(0.9, 0.55, 0.6, dk, 0.05, 0.82, 0, 0.06));
+  body.add(box(0.05, 0.42, 0.52, mat('#101114', 0.5), 2.5, 1.2, 0)); for (let i = 0; i < 7; i++) body.add(box(0.03, 0.025, 0.5, chrome(), 2.53, 1.03 + i * 0.055, 0, 0.008)); body.add(lamp(0.075, 2.53, 1.36, 0.27), lamp(0.075, 2.53, 1.36, -0.27));
+  for (const s of [-1, 1]) { body.add(box(1.35, 0.07, 0.015, mat('#f2ead8', 0.4), 1.6, 1.36, s * 0.397, 0.004)); for (let i = 0; i < 6; i++) body.add(box(0.12, 0.022, 0.02, mat('#131416', 0.6), 1.35, 1.08 + i * 0.045, s * 0.395, 0)); const f = arch(0.92, 0.46, red, 0.35, 2.75); f.position.set(0, 0.78, s * 0.76); body.add(f); body.add(box(0.7, 0.04, 0.34, dk, 0.75, 0.62, s * 0.5)); }
+  body.add(cyl(0.04, 0.85, chrome(), 'y', 1.75, 1.92, 0.2), cyl(0.07, 0.4, dk, 'y', 1.75, 1.76, 0.2)); body.add(box(0.5, 0.1, 0.52, mat('#1d1d20', 0.8), 0, 1.24, 0, 0.04)); const back = box(0.09, 0.5, 0.5, mat('#1d1d20', 0.8), -0.27, 1.5, 0, 0.04); back.rotation.z = 0.12; body.add(back);
+  const st = mesh(new THREE.TorusGeometry(0.2, 0.018, 8, 28), dk, 0.56, 1.72, 0); st.rotation.set(0, Math.PI / 2, 0); st.rotateX(0.5); body.add(st, bar(V(0.56, 1.72, 0), V(0.82, 1.4, 0), 0.025, dk));
+  for (const [x, z] of [[0.68, 0.42], [0.68, -0.42], [-0.45, 0.5], [-0.45, -0.5]]) body.add(bar(V(x, 1.4, z), V(x * 0.92, 2.62, z), 0.028, dk)); body.add(box(1.5, 0.07, 1.3, red, 0.1, 2.66, 0, 0.035)); const d = driver('#e7e3d6'); d.position.set(0, 1.3, 0); body.add(d); body.add(bar(V(2.05, 0.44, -0.6), V(2.05, 0.44, 0.6), 0.06, dk), bar(V(0, 0.78, -0.6), V(0, 0.78, 0.6), 0.1, dk));
+  // sand trailer
+  const tr = new THREE.Group(), bl = paintMat('#1f4f9c'); tr.position.x = -3.5; const L = 3.3, B = 1.75; tr.add(box(L, 0.1, B, dk, 0, 0.98, 0), bar(V(L / 2, 0.85, 0.3), V(L / 2 + 1.1, 0.7, 0), 0.05, dk), bar(V(L / 2, 0.85, -0.3), V(L / 2 + 1.1, 0.7, 0), 0.05, dk));
+  for (const s of [-1, 1]) { tr.add(box(L, 0.62, 0.06, bl, 0, 1.32, s * B / 2), box(L + 0.08, 0.07, 0.1, bl, 0, 1.65, s * B / 2)); for (let i = 0; i < 7; i++) tr.add(box(0.07, 0.62, 0.05, bl, -L / 2 + 0.1 + (i * (L - 0.2)) / 6, 1.32, s * (B / 2 + 0.05))); tr.add(box(0.06, 0.66, B, bl, s * L / 2, 1.33, 0)); }
+  const hs = heap(1.3, (x, z) => { const u = x / 1.62, v = z / 0.84; return Math.abs(u) > 1.01 || Math.abs(v) > 1.01 ? -0.12 : 0.02 + 0.5 * (1 - Math.pow(Math.abs(u), 2.2)) * (1 - v * v) + 0.03 * Math.sin(x * 9 + z * 5); }, M.sand(), 90); hs.position.y = 1.56; tr.add(hs); body.add(tr);
+  for (const z of [-0.72, 0.72]) W(0.48, 0.26, -3.75, z, '#d8a22a', false); g.add(body); return { g, roll: roller(ws, body) };
+};
+
+const cab = (color: string, accent: string) => { const g = new THREE.Group(), p = paintMat(color), a = paintMat(accent), dk = darkMetal(), gl = glass(), W = 2.3;
+  g.add(extrude([[-0.85, 0.95], [0.9, 0.95], [1.0, 1.1], [1.0, 1.85], [0.8, 2.92], [0.62, 3.05], [-0.85, 3.05]], W, p, 0.07));
+  const ws = box(0.05, 1.0, W * 0.86, gl, 0.96, 2.36, 0, 0.03); ws.rotation.z = 0.187; g.add(ws); const mid = box(0.06, 1.02, 0.05, p, 0.97, 2.36, 0); mid.rotation.z = 0.187; g.add(mid); for (const z of [-0.5, 0.5]) { const w = box(0.03, 0.62, 0.025, dk, 1.05, 2.14, z); w.rotation.set(0.5, 0, 0.187); g.add(w); }
+  const vis = box(0.42, 0.05, W * 0.95, a, 0.98, 2.98, 0); vis.rotation.z = -0.2; g.add(vis);
+  g.add(box(0.05, 0.52, 1.35, mat('#121316', 0.5), 1.07, 1.42, 0)); for (let i = 0; i < 5; i++) g.add(box(0.04, 0.045, 1.3, chrome(), 1.1, 1.22 + i * 0.1, 0, 0.015)); g.add(box(0.03, 0.12, W * 0.96, a, 1.08, 1.8, 0));
+  g.add(box(0.28, 0.36, W * 1.04, dk, 1.08, 0.84, 0, 0.06), box(0.04, 0.1, W * 0.9, mat('#e8b93a', 0.4), 1.23, 0.84, 0)); for (const z of [-0.88, 0.88]) g.add(lamp(0.13, 1.09, 1.36, z), lamp(0.055, 1.09, 1.58, z, '#ff9a2a', 0.9)); for (let i = 0; i < 5; i++) g.add(mesh(new THREE.SphereGeometry(0.045, 10, 8), new THREE.MeshStandardMaterial({ color: '#ffb040', emissive: '#ff8a1a', emissiveIntensity: 1.4 }), 0.72, 3.13, (i - 2) * 0.42));
+  for (const s of [-1, 1]) { const z = s * (W / 2 + 0.005); g.add(extrudeWin(gl, z)); g.add(box(1.35, 0.1, 0.02, a, 0.05, 1.72, z), box(0.015, 1.7, 0.015, dk, -0.5, 1.9, z, 0), box(0.015, 1.1, 0.015, dk, 0.62, 1.5, z, 0), box(0.16, 0.04, 0.04, chrome(), -0.32, 1.6, z + s * 0.02), box(0.5, 0.06, 0.26, dk, 0.1, 0.62, s * (W / 2 - 0.1)), box(0.5, 0.06, 0.2, dk, 0.1, 0.95, s * (W / 2))); g.add(bar(V(0.9, 2.75, s * 1.12), V(1.12, 2.7, s * 1.42), 0.018, dk), box(0.07, 0.48, 0.24, dk, 1.12, 2.42, s * 1.44, 0.03)); }
+  return g; };
+const extrudeWin = (m: THREE.Material, z: number) => { const s = new THREE.Shape([[-0.42, 1.92], [0.78, 1.92], [0.66, 2.72], [-0.42, 2.72]].map(([a, b]) => new THREE.Vector2(a, b))); const g = new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: false }); g.translate(0, 0, z - 0.015); return mesh(g, m); };
+const chassis = (g: THREE.Group, x0: number, x1: number) => { const dk = darkMetal(); for (const z of [-0.45, 0.45]) g.add(box(x1 - x0, 0.24, 0.12, dk, (x0 + x1) / 2, 0.92, z)); g.add(cyl(0.3, 0.95, chrome(), 'x', x1 - 2.6, 0.78, 0.98), box(0.7, 0.45, 0.4, dk, x1 - 2.6, 0.8, -0.95, 0.05), box(0.1, 0.12, 2.2, mat('#b32020', 0.4), x0 - 0.02, 0.85, 0)); };
+
+export const tipper = (): Vehicle => {
+  const g = new THREE.Group(), body = new THREE.Group(), ws: { o: THREE.Object3D; r: number }[] = []; for (const x of [2.55, -1.55, -2.85]) for (const z of [-0.98, 0.98]) { const o = wheel(0.54, 0.34, '#c8c8c4'); o.position.set(x, 0.54, z); g.add(o); ws.push({ o, r: 0.54 }); }
+  const c = cab('#e08a12', '#fff4dc'); c.position.x = 2.55; body.add(c); chassis(body, -3.6, 3.2);
+  const bed = new THREE.Group(), y = paintMat('#d9820f'), L = 4.9, B = 2.35, H = 1.15; bed.position.set(-3.45, 1.12, 0);
+  bed.add(box(L, 0.12, B, y, L / 2, 0.08, 0), box(0.09, H + 0.25, B, y, L, H / 2 + 0.2, 0), box(0.95, 0.07, B, y, L + 0.42, H + 0.32, 0)); for (const s of [-1, 1]) { bed.add(box(L, H, 0.07, y, L / 2, H / 2 + 0.1, s * B / 2), box(L, 0.1, 0.14, y, L / 2, H + 0.14, s * B / 2)); for (let i = 0; i < 8; i++) bed.add(box(0.11, H, 0.09, y, 0.1 + (i * (L - 0.2)) / 7, H / 2 + 0.1, s * (B / 2 + 0.06), 0.025)); }
+  const gate = new THREE.Group(); gate.position.set(-0.02, H + 0.12, 0); gate.add(box(0.07, H, B - 0.1, y, 0, -H / 2, 0)); bed.add(gate); bed.userData.gate = gate;
+  const hs = (x: number, z: number) => { const u = (x) / 2.35, v = z / 1.1; return Math.abs(u) > 1 || Math.abs(v) > 1 ? -5 : 0.42 * (1 - Math.pow(Math.abs(u), 2.4)) * (1 - v * v); };
+  const load = new THREE.Group(), r = rng(12); const st = stonesIn(hs, 1500, 0.16, r); load.add(st); load.position.set(L / 2, H - 0.05, 0); bed.add(load); body.add(bed);
+  const ram = cyl(0.09, 1, chrome(), 'y'); body.add(ram); body.userData.ram = ram; g.add(body); return { g, roll: roller(ws, body), bed, load };
+};
+const stonesIn = (h: (x: number, z: number) => number, n: number, s: number, r: () => number) => { const t = stones(1, () => 0, s, n, { drop: 0 }); const o = new THREE.Object3D(); t.group.children.forEach((c) => { const im = c as THREE.InstancedMesh; for (let i = 0; i < im.count; i++) { const x = (r() - 0.5) * 4.65, z = (r() - 0.5) * 2.15; o.position.set(x, h(x, z) - r() * 0.05, z); o.rotation.set(r() * 6, r() * 6, r() * 6); o.scale.setScalar(s * (0.8 + r() * 0.5)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); } im.instanceMatrix.needsUpdate = true; }); t.group.add(mesh(new THREE.BoxGeometry(4.7, 0.1, 2.2), M.gravelBase(), 0, -0.06, 0)); return t.group; };
+
+export const lorry = (): Vehicle => {
+  const g = new THREE.Group(), body = new THREE.Group(), ws: { o: THREE.Object3D; r: number }[] = []; for (const x of [3.2, -1.9, -3.2]) for (const z of [-0.98, 0.98]) { const o = wheel(0.54, 0.34, '#d6452a'); o.position.set(x, 0.54, z); g.add(o); ws.push({ o, r: 0.54 }); }
+  const c = cab('#1d2f9e', '#f0b429'); c.position.x = 3.2; body.add(c); chassis(body, -4.4, 3.8); const L = 6.4, B = 2.4, x0 = -4.35, wd = M.wood(), bl = paintMat('#1d2f9e'), ye = paintMat('#f0b429'), rd = paintMat('#c2331f'); const cx = x0 + L / 2; body.add(box(L, 0.16, B, wd, cx, 1.16, 0));
+  for (const s of [-1, 1]) { const z = s * B / 2; for (let k = 0; k < 3; k++) body.add(box(L, 0.26, 0.06, [rd, ye, bl][k], cx, 1.4 + k * 0.29, z)); for (let i = 0; i < 9; i++) body.add(box(0.09, 1.0, 0.1, darkMetal(), x0 + 0.06 + (i * (L - 0.12)) / 8, 1.72, z + s * 0.03)); body.add(box(L, 0.08, 0.12, ye, cx, 2.22, z)); for (let i = 0; i < 8; i++) { const q = mesh(new THREE.CircleGeometry(0.09, 4), ye, x0 + 0.46 + (i * (L - 0.12)) / 8, 1.4, z + s * 0.034); if (s < 0) q.rotation.y = Math.PI; body.add(q); } }
+  body.add(box(0.08, 1.7, B, bl, x0 + L, 2.0, 0), box(0.08, 1.0, B, bl, x0, 1.72, 0)); const pos: { p: THREE.Vector3; t: number }[] = []; for (let y = 0; y < 10; y++) for (let i = 0; i < 12; i++) for (let k = 0; k < 10; k++) if (y > 6 || i === 0 || k === 0 || k === 9 || i === 11) pos.push({ p: V(x0 + 0.25 + i * 0.235, 1.3 + y * 0.12, (k - 4.5) * 0.225), t: -9 }); body.add(bricks(0.225, 0.112, 0.215, M.brick(), pos, 0.45).im);
+  const rods = rodBundle(0.035, 3.3, [30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20, 19, 18, 17], 40); rods.im.position.set(x0 + 4.62, 1.24, 0); body.add(rods.im); g.add(body); return { g, roll: roller(ws, body) };
+};
