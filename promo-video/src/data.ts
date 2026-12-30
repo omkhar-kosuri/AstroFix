@@ -1,6 +1,8 @@
 // Single source of truth for every word shown or spoken in the video.
 export const FPS = 30;
-export const CEMENT_BRICKS_CONFIRMED = false; // set true only when the owner confirms availability
+export const CEMENT_BRICKS_CONFIRMED = true; // confirmed by the owner
+
+export const INCLUDE_STEEL = false; // removed at the owner's request
 
 export const BUSINESS = {
   nameEn: 'M. VINOD KUMAR',
@@ -34,13 +36,13 @@ const all: SceneDef[] = [
   { id: 'tractor', kind: 'transport', seconds: 6, te: 'ట్రాక్టర్', en: 'Tractor', vo: 'సామగ్రి రవాణాకు ట్రాక్టర్ సౌకర్యం ఉంది.', subs: ['సామగ్రి రవాణాకు ట్రాక్టర్ సౌకర్యం ఉంది.'] },
   { id: 'tipper', kind: 'transport', seconds: 7, te: 'టిప్పర్', en: 'Tipper', vo: 'టిప్పర్ సౌకర్యం కూడా ఉంది.', subs: ['టిప్పర్ సౌకర్యం కూడా ఉంది.'] },
   { id: 'lorry', kind: 'transport', seconds: 6, te: 'లారీ', en: 'Lorry', vo: 'అలాగే లారీ రవాణా సౌకర్యం కూడా ఉంది.', subs: ['అలాగే లారీ రవాణా సౌకర్యం కూడా ఉంది.'] },
-  { id: 'recap', kind: 'recap', seconds: 8, vo: 'స్టీల్, ఇసుక, రోబో సాండ్, ఇటుకలు, మెటల్. అన్నీ ఒకే చోట.', subs: ['స్టీల్, ఇసుక, రోబో సాండ్, ఇటుకలు, మెటల్. అన్నీ ఒకే చోట.'] },
+  { id: 'recap', kind: 'recap', seconds: 8, vo: 'ఇసుక, రోబో సాండ్, ఇటుకలు, మెటల్. అన్నీ ఒకే చోట.', subs: ['ఇసుక, రోబో సాండ్, ఇటుకలు, మెటల్. అన్నీ ఒకే చోట.'] },
   { id: 'contact', kind: 'contact', seconds: 14, vo: 'వివరాలకు ఇప్పుడే కాల్ చేయండి. తొమ్మిది రెండు నాలుగు ఏడు ఒకటి, తొమ్మిది ఒకటి ఒకటి ఐదు నాలుగు. టీఎస్ఐఐసీ కాలనీ, ఐడీఏ జీడిమెట్ల, హైదరాబాద్.', subs: [] },
 ];
 export const ALL_SCENES = all;
 export const timeline = (cement: boolean) => {
   let from = 0;
-  return all.filter((s) => cement || s.id !== 'cementbricks').map((s) => {
+  return all.filter((s) => cement || s.id !== 'cementbricks').filter((s) => INCLUDE_STEEL || s.id !== 'steel').map((s) => {
     const frames = Math.round(s.seconds * FPS);
     const r = { ...s, from, frames };
     from += frames;
